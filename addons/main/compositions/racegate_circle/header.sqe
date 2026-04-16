@@ -1,0 +1,9 @@
+version=54;
+name="Race Gate (Circle)";
+author="Shadow";
+category="SP_SubCat_Waypoints";
+requiredAddons[]=
+{
+	"A3_Misc_F_Helpers",
+	"A3_Structures_F_Heli_VR_Helpers"
+};

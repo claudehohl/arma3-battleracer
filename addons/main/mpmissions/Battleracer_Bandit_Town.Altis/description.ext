@@ -1,0 +1,14 @@
+briefingName = "BattleRacer: Bandit Town";
+author="Shadow";
+onLoadName = "BattleRacer: Bandit Town";
+//onLoadMission = "Mission Subtitle";
+overviewPicture = "overview.paa";
+
+respawn = 3; //Respawn on Custom Position
+respawnDelay = 10;
+respawnVehicleDelay = 120;
+respawnOnStart = 0;
+disabledAI = 1;
+joinUnassigned = 1;
+aiKills  = 1;
+saving = 0;

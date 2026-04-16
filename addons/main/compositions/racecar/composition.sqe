@@ -1,0 +1,513 @@
+version=54;
+center[]={11941.811,6.9499998,13142.401};
+class items
+{
+	items=1;
+	class Item0
+	{
+		dataType="Layer";
+		name="Race Car";
+		class Entities
+		{
+			items=1;
+			class Item0
+			{
+				dataType="Layer";
+				name="Race Car";
+				class Entities
+				{
+					items=1;
+					class Item0
+					{
+						dataType="Layer";
+						name="Race Car";
+						class Entities
+						{
+							items=1;
+							class Item0
+							{
+								dataType="Layer";
+								name="Race Car";
+								class Entities
+								{
+									items=2;
+									class Item0
+									{
+										dataType="Object";
+										class PositionInfo
+										{
+											position[]={0,2.1761513,0};
+										};
+										side="West";
+										flags=6;
+										class Attributes
+										{
+											textures="Black";
+										};
+										id=1350;
+										type="B_LSV_01_unarmed_F";
+										class CustomAttributes
+										{
+											class Attribute0
+											{
+												property="ammoBox";
+												expression="[_this,_value] call bis_fnc_initAmmoBox;";
+												class Value
+												{
+													class data
+													{
+														singleType="STRING";
+														value="[[[[],[]],[[""3Rnd_HE_Grenade_shell"",""Titan_AT"",""DemoCharge_Remote_Mag"",""SatchelCharge_Remote_Mag""],[10,10,5,5]],[[],[]],[[],[]]],false]";
+													};
+												};
+											};
+											class Attribute1
+											{
+												property="VehicleCustomization";
+												expression="if (local _this) then {([_this] + _value + [true]) call (uinamespace getvariable 'BIS_fnc_initVehicle')};";
+												class Value
+												{
+													class data
+													{
+														singleType="ARRAY";
+														class value
+														{
+															items=2;
+															class Item0
+															{
+																class data
+																{
+																	singleType="ARRAY";
+																	class value
+																	{
+																		items=2;
+																		class Item0
+																		{
+																			class data
+																			{
+																				singleType="STRING";
+																				value="Black";
+																			};
+																		};
+																		class Item1
+																		{
+																			class data
+																			{
+																				singleType="SCALAR";
+																				value=1;
+																			};
+																		};
+																	};
+																};
+															};
+															class Item1
+															{
+																class data
+																{
+																	singleType="ARRAY";
+																	class value
+																	{
+																		items=8;
+																		class Item0
+																		{
+																			class data
+																			{
+																				singleType="STRING";
+																				value="HideDoor1";
+																			};
+																		};
+																		class Item1
+																		{
+																			class data
+																			{
+																				singleType="SCALAR";
+																				value=1;
+																			};
+																		};
+																		class Item2
+																		{
+																			class data
+																			{
+																				singleType="STRING";
+																				value="HideDoor2";
+																			};
+																		};
+																		class Item3
+																		{
+																			class data
+																			{
+																				singleType="SCALAR";
+																				value=1;
+																			};
+																		};
+																		class Item4
+																		{
+																			class data
+																			{
+																				singleType="STRING";
+																				value="HideDoor3";
+																			};
+																		};
+																		class Item5
+																		{
+																			class data
+																			{
+																				singleType="SCALAR";
+																				value=1;
+																			};
+																		};
+																		class Item6
+																		{
+																			class data
+																			{
+																				singleType="STRING";
+																				value="HideDoor4";
+																			};
+																		};
+																		class Item7
+																		{
+																			class data
+																			{
+																				singleType="SCALAR";
+																				value=1;
+																			};
+																		};
+																	};
+																};
+															};
+														};
+													};
+												};
+											};
+											nAttributes=2;
+										};
+									};
+									class Item1
+									{
+										dataType="Group";
+										side="West";
+										class Entities
+										{
+											items=2;
+											class Item0
+											{
+												dataType="Object";
+												class PositionInfo
+												{
+													position[]={0,0.0014390945,0.048828125};
+												};
+												side="West";
+												flags=6;
+												class Attributes
+												{
+													description="Driver";
+													isPlayer=1;
+													isPlayable=1;
+													class Inventory
+													{
+														class primaryWeapon
+														{
+															name="arifle_MX_GL_Black_F";
+															class primaryMuzzleMag
+															{
+																name="30Rnd_65x39_caseless_black_mag";
+																ammoLeft=30;
+															};
+															class secondaryMuzzleMag
+															{
+																name="1Rnd_HE_Grenade_shell";
+																ammoLeft=1;
+															};
+														};
+														class secondaryWeapon
+														{
+															name="launch_B_Titan_short_F";
+															class primaryMuzzleMag
+															{
+																name="Titan_AT";
+																ammoLeft=1;
+															};
+														};
+														class binocular
+														{
+															name="Rangefinder";
+														};
+														class uniform
+														{
+															typeName="U_C_Driver_1_orange";
+															isBackpack=0;
+															class MagazineCargo
+															{
+																items=1;
+																class Item0
+																{
+																	name="30Rnd_65x39_caseless_black_mag";
+																	count=2;
+																	ammoLeft=30;
+																};
+															};
+														};
+														class backpack
+														{
+															typeName="B_Carryall_blk";
+															isBackpack=1;
+															class MagazineCargo
+															{
+																items=2;
+																class Item0
+																{
+																	name="3Rnd_HE_Grenade_shell";
+																	count=10;
+																	ammoLeft=3;
+																};
+																class Item1
+																{
+																	name="Titan_AT";
+																	count=2;
+																	ammoLeft=1;
+																};
+															};
+														};
+														map="ItemMap";
+														compass="ItemCompass";
+														watch="ItemWatch";
+														radio="ItemRadio";
+														gps="ItemGPS";
+														hmd="NVGogglesB_blk_F";
+													};
+												};
+												id=1352;
+												type="B_Soldier_F";
+												class CustomAttributes
+												{
+													class Attribute0
+													{
+														property="speaker";
+														expression="_this setspeaker _value;";
+														class Value
+														{
+															class data
+															{
+																singleType="STRING";
+																value="Male06ENG";
+															};
+														};
+													};
+													class Attribute1
+													{
+														property="pitch";
+														expression="_this setpitch _value;";
+														class Value
+														{
+															class data
+															{
+																singleType="SCALAR";
+																value=1.02;
+															};
+														};
+													};
+													nAttributes=2;
+												};
+											};
+											class Item1
+											{
+												dataType="Object";
+												class PositionInfo
+												{
+													position[]={0,0.0014390945,0.048828125};
+												};
+												side="West";
+												flags=4;
+												class Attributes
+												{
+													description="Gunner";
+													isPlayable=1;
+													class Inventory
+													{
+														class primaryWeapon
+														{
+															name="arifle_MX_GL_Black_F";
+															class primaryMuzzleMag
+															{
+																name="30Rnd_65x39_caseless_black_mag";
+																ammoLeft=30;
+															};
+															class secondaryMuzzleMag
+															{
+																name="1Rnd_HE_Grenade_shell";
+																ammoLeft=1;
+															};
+														};
+														class secondaryWeapon
+														{
+															name="launch_B_Titan_short_F";
+															class primaryMuzzleMag
+															{
+																name="Titan_AT";
+																ammoLeft=1;
+															};
+														};
+														class binocular
+														{
+															name="Rangefinder";
+														};
+														class uniform
+														{
+															typeName="U_C_Driver_1_orange";
+															isBackpack=0;
+															class MagazineCargo
+															{
+																items=1;
+																class Item0
+																{
+																	name="30Rnd_65x39_caseless_black_mag";
+																	count=2;
+																	ammoLeft=30;
+																};
+															};
+														};
+														class backpack
+														{
+															typeName="B_Carryall_blk";
+															isBackpack=1;
+															class MagazineCargo
+															{
+																items=2;
+																class Item0
+																{
+																	name="3Rnd_HE_Grenade_shell";
+																	count=10;
+																	ammoLeft=3;
+																};
+																class Item1
+																{
+																	name="Titan_AT";
+																	count=2;
+																	ammoLeft=1;
+																};
+															};
+														};
+														map="ItemMap";
+														compass="ItemCompass";
+														watch="ItemWatch";
+														radio="ItemRadio";
+														gps="ItemGPS";
+														hmd="NVGogglesB_blk_F";
+													};
+												};
+												id=1353;
+												type="B_Soldier_F";
+												class CustomAttributes
+												{
+													class Attribute0
+													{
+														property="speaker";
+														expression="_this setspeaker _value;";
+														class Value
+														{
+															class data
+															{
+																singleType="STRING";
+																value="Male06ENG";
+															};
+														};
+													};
+													class Attribute1
+													{
+														property="pitch";
+														expression="_this setpitch _value;";
+														class Value
+														{
+															class data
+															{
+																singleType="SCALAR";
+																value=1.02;
+															};
+														};
+													};
+													nAttributes=2;
+												};
+											};
+										};
+										class Attributes
+										{
+										};
+										class CrewLinks
+										{
+											class LinkIDProvider
+											{
+												nextID=2;
+											};
+											class Links
+											{
+												items=2;
+												class Item0
+												{
+													linkID=0;
+													item0=1352;
+													item1=1350;
+													class CustomData
+													{
+														role=1;
+													};
+												};
+												class Item1
+												{
+													linkID=1;
+													item0=1353;
+													item1=1350;
+													class CustomData
+													{
+														role=2;
+														turretPath[]={5};
+													};
+												};
+											};
+										};
+										id=1351;
+									};
+								};
+								id=1243;
+							};
+						};
+						id=1349;
+					};
+				};
+				id=1348;
+			};
+		};
+		id=1354;
+	};
+};
+class VehicleInVehicleLinks
+{
+	class LinkIDProvider
+	{
+		nextID=2;
+	};
+	class Links
+	{
+		items=2;
+		class Item0
+		{
+			linkID=0;
+			item0=1352;
+			item1=1350;
+			class CustomData
+			{
+				role=1;
+			};
+		};
+		class Item1
+		{
+			linkID=1;
+			item0=1353;
+			item1=1350;
+			class CustomData
+			{
+				role=2;
+				turretPath[]={5};
+			};
+		};
+	};
+};

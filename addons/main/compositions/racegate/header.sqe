@@ -1,0 +1,8 @@
+version=54;
+name="Race Gate";
+author="Shadow";
+category="BattleRacer";
+requiredAddons[]=
+{
+	"A3_Structures_F_Walls"
+};

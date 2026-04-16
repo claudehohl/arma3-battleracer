@@ -1,0 +1,8 @@
+version=54;
+name="Race Gate (Buoys)";
+author="Shadow";
+category="SP_SubCat_Waypoints";
+requiredAddons[]=
+{
+	"A3_Structures_F_Naval_Buoys"
+};

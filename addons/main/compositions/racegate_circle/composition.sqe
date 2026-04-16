@@ -1,0 +1,40 @@
+version=54;
+center[]={4997.2578,5,854.64001};
+class items
+{
+	items=1;
+	class Item0
+	{
+		dataType="Object";
+		class PositionInfo
+		{
+			position[]={0,1.9073486e-06,0};
+		};
+		side="Empty";
+		flags=4;
+		class Attributes
+		{
+			name="gate_01";
+			disableSimulation=1;
+		};
+		id=775;
+		type="Sign_Circle_F";
+		class CustomAttributes
+		{
+			class Attribute0
+			{
+				property="allowDamage";
+				expression="_this allowdamage _value;";
+				class Value
+				{
+					class data
+					{
+						singleType="BOOL";
+						value=0;
+					};
+				};
+			};
+			nAttributes=1;
+		};
+	};
+};

@@ -1,0 +1,165 @@
+// ============================================================
+// fn_moduleInit.sqf – BattleRacer: Initialize module
+// Reads editor attributes, sets BR_ variables, starts everything
+// ============================================================
+params ["_logic", "_units", "_activated"];
+
+// Configurable via Eden module
+BR_TotalLaps                = _logic getVariable ["BR_TotalLaps",                3];
+BR_ReverseGates             = _logic getVariable ["BR_ReverseGates",             false];
+BR_ShowGateLight            = _logic getVariable ["BR_ShowGateLight",            true];
+BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",           true];
+BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
+BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
+BR_ViewDistance             = _logic getVariable ["BR_ViewDistance",             4000];
+BR_ObjectViewDistance       = _logic getVariable ["BR_ObjectViewDistance",       3000];
+
+// Constants
+BR_HunterSkill       = 1.0;   // 0: easy, 1: hard
+BR_LeadBuffer        = 0;     // how many gates lead before hunters hunt
+BR_HunterCheckDelay  = 5;     // how often to check for leader (seconds)
+BR_HunterUpdateDelay = 3;     // how often to retarget (seconds)
+BR_FinishTimeout     = 90;    // seconds after all players are marked finished
+BR_SecondsPerGate    = 8;     // estimated seconds between gates (used for gap-calculation in the HUD)
+BR_Gates             = [];    // Array needed for the gates
+
+// Side relations: hunters (OPFOR) attack target (INDEPENDENT)
+// Players (BLUFOR) and hunters are mutually friendly
+// Players (BLUFOR) and target (INDEPENDENT) are mutually friendly (e.g. start-shot tank)
+east       setFriend [west,       1];  // hunters don't attack players
+east       setFriend [resistance, 0];  // hunters attack target
+west       setFriend [east,       1];  // players don't auto-attack hunters
+west       setFriend [resistance, 1];  // players don't attack resistance (e.g. start-shot tank)
+resistance setFriend [east,       0];  // target enemy to hunters
+resistance setFriend [west,       1];  // resistance friendly to players
+
+// Auto-detect gates: gate_01, gate_02, ...
+private _i = 1;
+private _varName = "gate_01";
+while { !isNil _varName } do {
+    BR_Gates pushBack (missionNamespace getVariable _varName);
+    _i = _i + 1;
+    _varName = if (_i < 10) then { format ["gate_0%1", _i] } else { format ["gate_%1", _i] };
+};
+
+if (BR_ReverseGates) then { reverse BR_Gates; };
+
+// Detect gate partners: gate_partner_01, gate_partner_02, ... (paired gate, e.g. buoy pairs)
+BR_GatePartners = [];
+{
+    private _idx = _forEachIndex + 1;
+    private _pName = if (_idx < 10) then { format ["gate_partner_0%1", _idx] } else { format ["gate_partner_%1", _idx] };
+    private _partner = if (isNil _pName) then { objNull } else { missionNamespace getVariable _pName };
+    BR_GatePartners pushBack _partner;
+} forEach BR_Gates;
+
+// Set circle gates to inactive color (blue)
+{ if (typeOf _x == "Sign_Circle_F") then { _x setObjectTextureGlobal [0, "#(argb,8,8,3)color(0,0.3,1,0.8,ca)"]; }; } forEach BR_Gates;
+
+// Broadcast to all machines
+publicVariable "BR_TotalLaps";
+publicVariable "BR_ShowGateLight";
+publicVariable "BR_HunterSkill";
+publicVariable "BR_LeadBuffer";
+publicVariable "BR_HunterCheckDelay";
+publicVariable "BR_HunterUpdateDelay";
+publicVariable "BR_FinishTimeout";
+publicVariable "BR_SecondsPerGate";
+publicVariable "BR_Gates";
+publicVariable "BR_GatePartners";
+publicVariable "BR_LockVehiclesBeforeStart";
+publicVariable "BR_VehiclesInvulnerable";
+publicVariable "BR_ViewDistance";
+publicVariable "BR_ObjectViewDistance";
+
+// Apply view distances on every machine (module is isGlobal=1)
+setViewDistance BR_ViewDistance;
+setObjectViewDistance BR_ObjectViewDistance;
+
+// These files define multiple functions per file or use
+// self-assignment – therefore call compile instead of CfgFunctions.
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_formatTime.sqf";
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_cameraMath.sqf";
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_showLapBanner.sqf";
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_drawGateArrow.sqf";
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_drawHUD.sqf";
+call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_activateGate.sqf";
+
+BattleRacer_fnc_setVehProtection = {
+    params ["_veh", "_protect"];
+    if (isNull _veh) exitWith {};
+    _veh allowDamage (!_protect);
+};
+
+// Create map markers
+{
+    private _gate    = _x;
+    private _idx     = _forEachIndex;
+    private _partner = BR_GatePartners select _idx;
+    private _isLast  = (_idx == count BR_Gates - 1);
+    private _mName   = format ["br_gate_marker_%1", _idx];
+
+    // Paired gate: marker at midpoint between both objects
+    private _mPos = if (!isNull _partner) then {
+        private _a = getPos _gate; private _b = getPos _partner;
+        [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2]
+    } else { getPos _gate };
+
+    createMarkerLocal [_mName, _mPos];
+
+    if (_isLast) then {
+        _mName setMarkerTypeLocal  "mil_end";
+        _mName setMarkerColorLocal "ColorGreen";
+        _mName setMarkerTextLocal  "FINISH";
+    } else { if (_idx == 0) then {
+        _mName setMarkerTypeLocal  "mil_start";
+        _mName setMarkerColorLocal "ColorGreen";
+        _mName setMarkerTextLocal  "START";
+    } else {
+        _mName setMarkerTypeLocal  "mil_dot";
+        _mName setMarkerColorLocal "ColorYellow";
+        _mName setMarkerTextLocal  format ["T%1", _idx + 1];
+    }};
+    _mName setMarkerSizeLocal [0.5, 0.5];
+} forEach BR_Gates;
+
+// Track arrows
+// Helper: gate midpoint (accounts for paired gates)
+private _gateMidpoint = {
+    params ["_idx"];
+    private _g = BR_Gates select _idx;
+    private _p = BR_GatePartners select _idx;
+    if (!isNull _p) then {
+        private _a = getPos _g; private _b = getPos _p;
+        [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2, ((_a select 2) + (_b select 2)) / 2]
+    } else { getPos _g }
+};
+for "_i" from 1 to (count BR_Gates - 2) do {
+    private _mLine = format ["br_track_line_%1", _i];
+    private _posA = _i call _gateMidpoint;
+    private _posB = (_i + 1) call _gateMidpoint;
+    createMarkerLocal [_mLine, _posA];
+    _mLine setMarkerTypeLocal  "mil_arrow2";
+    _mLine setMarkerColorLocal "ColorOrange";
+    _mLine setMarkerSizeLocal  [0.4, 0.4];
+    _mLine setMarkerDirLocal (_posA getDir _posB);
+};
+
+// Sync game time to server system time
+if (isServer && BR_SyncSystemTime) then {
+    private _t = systemTime; // [year, month, day, hour, minute, second]
+    setDate [_t select 0, _t select 1, _t select 2, _t select 3, _t select 4];
+};
+
+// Server logic
+if (isServer) then {
+    call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_serverInit.sqf";
+    call compile preprocessFileLineNumbers "\z\battleracer\addons\main\scripts\fn_taskHunter.sqf";
+    [] execVM "\z\battleracer\addons\main\scripts\fn_aiHunter.sqf";
+};
+
+// Client logic
+if (hasInterface) then {
+    waitUntil { !isNull player };
+    [] execVM "\z\battleracer\addons\main\scripts\fn_hudInit.sqf";
+};

@@ -1,0 +1,11 @@
+version=54;
+name="Startschuss";
+author="Shadow";
+category="EdSubcat_Default";
+requiredAddons[]=
+{
+	"A3_Characters_F",
+	"A3_Armor_F_Gamma_MBT_01",
+	"A3_Armor_F_EPC_MBT_01",
+	"BattleRacer_battleracer"
+};

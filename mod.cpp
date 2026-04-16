@@ -1,0 +1,11 @@
+name = "BattleRacer";
+picture = "";
+actionName = "Workshop";
+action = "";
+logo = "";
+logoOver = "";
+tooltip = "BattleRacer - Multiplayer Racing with AI Hunters";
+tooltipOwned = "BattleRacer - Multiplayer Racing with AI Hunters";
+overview = "A multiplayer racing framework for Arma 3. Place gates in Eden, start the mission — the race runs itself.";
+author = "Shadow";
+overviewPicture = "media\battleracer-image.png";

@@ -1,0 +1,47 @@
+name = "BattleRacer"
+prefix = "battleracer"
+mainprefix = "z"
+
+[hemtt.launch.default]
+parameters = [
+    "-name=Shadow",
+    #"-exThreads=7",
+    #"-enableHT",
+    "-malloc=jemalloc_bi_x64",
+    #"-hugePages",
+    "-world=empty",
+    #'"C:\Users\Claude\Documents\GitHub\arma3-battleracer\addons\main\mpmissions\Battleracer_Training.VR\mission.sqm"',
+    #'"C:\Users\Claude\Documents\GitHub\arma3-battleracer\addons\main\mpmissions\Battleracer_Bandit_Town.Altis\mission.sqm"',
+    #'"C:\Users\Claude\Documents\GitHub\arma3-battleracer\addons\main\mpmissions\Battleracer_Big_Jump.Tanoa\mission.sqm"',
+]
+#presets = [
+#    "splineplacer", # .html presets from .hemtt/presets/
+#]
+
+[hemtt.launch.profiling]
+executable = "arma3profiling_x64"
+parameters = [
+    "-name=Shadow",
+    "-malloc=jemalloc_bi_x64",
+    "-world=empty",
+    "-showScriptErrors",
+    "-enableDiag",
+    '"C:\Users\Claude\Documents\GitHub\arma3-battleracer\addons\main\mpmissions\Battleracer_Training.VR\mission.sqm"',
+]
+presets = [
+    "splineplacer",
+]
+
+[hemtt.release]
+archive = false # Default: true
+
+[version]
+major = 1
+minor = 0
+patch = 0
+
+[files]
+exclude = ["*.blend"]
+
+[lints.config]
+invalid_pboprefix = "Warning"
