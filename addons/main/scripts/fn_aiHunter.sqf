@@ -98,9 +98,15 @@ private _normalizedGroups = [];
                         BR_CurrentTarget = objNull;
                     };
                 } else {
+                    // Target: the leader's vehicle, or the leader himself when on foot
                     private _leaderVeh = vehicle _leaderPlayer;
-                    if (!isNull _leaderVeh && _leaderVeh != _leaderPlayer &&
-                        _leaderVeh != BR_CurrentTarget) then {
+                    if (_leaderVeh getVariable ["br_protected", false]) then {
+                        // Grace time after respawn / intercepted hit – release target
+                        if (!isNull BR_CurrentTarget) then {
+                            [BR_CurrentTarget, true] remoteExec ["BattleRacer_fnc_setVehProtection", 0];
+                            BR_CurrentTarget = objNull;
+                        };
+                    } else { if (!isNull _leaderVeh && _leaderVeh != BR_CurrentTarget) then {
 
                         if (!isNull BR_CurrentTarget) then {
                             [BR_CurrentTarget, true] remoteExec ["BattleRacer_fnc_setVehProtection", 0];
@@ -116,7 +122,7 @@ private _normalizedGroups = [];
                         } forEach BR_HunterUnits;
 
                         [name _leaderPlayer] remoteExec ["BattleRacer_fnc_showHunterAlert", 0];
-                    };
+                    }};
                 };
             } else {
                 // Lead buffer not met – release target

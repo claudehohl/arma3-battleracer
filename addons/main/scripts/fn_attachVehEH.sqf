@@ -60,16 +60,9 @@ private _fnc_respawnVehicle = {
     { _newVeh addMagazineCargoGlobal [(_mc select 0) select _forEachIndex, _x]; } forEach (_mc select 1);
     { _newVeh addBackpackCargoGlobal [(_bc select 0) select _forEachIndex, _x]; } forEach (_bc select 1);
 
-    // Blink like in Super Mario (visual feedback for the protection window)
-    [_newVeh] spawn {
-        params ["_v"];
-        private _end = time + 2;
-        while { time < _end } do {
-            _v hideObject true;  sleep 0.1;
-            _v hideObject false; sleep 0.1;
-        };
-        _v hideObject false;
-    };
+    // Blink like in Super Mario (visual feedback for the protection window).
+    // One message to all machines; each one blinks the vehicle locally.
+    [_newVeh] remoteExec ["BattleRacer_fnc_blinkUnit", 0];
 
     _newVeh allowDamage false;
     _newVeh setVariable ["br_protected", true, true];

@@ -11,6 +11,7 @@ player setVariable ["br_lapStartTime", -1, false];
 player setVariable ["br_bestLapTime",  -1, false];
 
 player allowDamage false;
+[] call BattleRacer_fnc_playerProtection;
 player addItem "ItemGPS";
 player linkItem "ItemGPS";
 

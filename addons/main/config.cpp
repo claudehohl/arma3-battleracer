@@ -91,6 +91,14 @@ class CfgVehicles {
                 typeName     = "BOOL";
             };
 
+            class BR_AmmoRefill : Checkbox {
+                property     = "BR_AmmoRefill";
+                displayName  = "Refill ammunition";
+                tooltip      = "If checked, each player's magazines and grenades are refilled to the amount carried at race start, 10 seconds after firing or throwing. Partly used magazines are not topped up.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
             class BR_ViewDistance : Edit {
                 property     = "BR_ViewDistance";
                 displayName  = "View Distance (m)";
@@ -402,6 +410,7 @@ class CfgRemoteExec {
         class BattleRacer_fnc_setVehProtection   { allowedTargets = 0; };
         class BattleRacer_fnc_showFinish          { allowedTargets = 0; };
         class BattleRacer_fnc_letItFall           { allowedTargets = 0; };
+        class BattleRacer_fnc_blinkUnit           { allowedTargets = 0; };
         class BattleRacer_fnc_markHelipad  { allowedTargets = 0; jip = 1; };
     };
 };
@@ -433,6 +442,9 @@ class CfgFunctions {
             class staticCamera       {};
             class chaseCamera        {};
             class segmentInArea      {};
+            class blinkUnit          {};
+            class playerProtection   {};
+            class ammoRefill         {};
         };
     };
 };

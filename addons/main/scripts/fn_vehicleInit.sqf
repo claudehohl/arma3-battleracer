@@ -25,6 +25,9 @@ waitUntil { !isNil "BR_Started" && BR_Started };
 
 player setVariable ["br_lapStartTime", serverTime, false];
 
+// Refill magazines to race-start stock (option in BattleRacer Config)
+if (BR_AmmoRefill) then { [] call BattleRacer_fnc_ammoRefill; };
+
 private _raceVeh = vehicle player;
 if (_raceVeh != player) then {
     // Save starting inventory for respawn

@@ -39,12 +39,15 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Sync time of day to server | on | Sets in-game time to the server's system clock at start |
 | Lock vehicles before race start | on | No fuel and engine off until countdown ends |
 | Invulnerable Vehicles | on | Permanent invulnerability. Off = 10s grace after spawn |
+| Refill ammunition | off | Refills each player's magazines and grenades to the race-start amount, 10s after firing or throwing |
 | View Distance | 4000 | Server and client view distance in meters |
 | Object View Distance | 3000 | Object view distance in meters |
 
 ### BattleRacer Hunter Group
 
 Optional. Without it, every non-player unit on the map becomes a hunter and attacks whoever is currently leading the race. With it, you can group units and set per-group activation laps.
+
+Hunters attack the leader's vehicle. A leader on foot (e.g. a ski race) is attacked directly: players are otherwise invulnerable, but the hunted leader on foot can be hit. A lethal hit does not kill the player — they are healed, blink, and are protected and left alone for 10 seconds, just like a respawned vehicle.
 
 Sync units to the module. Settings:
 

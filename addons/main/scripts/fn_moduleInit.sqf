@@ -11,6 +11,7 @@ BR_ShowGateLight            = _logic getVariable ["BR_ShowGateLight",           
 BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",           true];
 BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
 BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
+BR_AmmoRefill               = _logic getVariable ["BR_AmmoRefill",               false];
 BR_ViewDistance             = _logic getVariable ["BR_ViewDistance",             4000];
 BR_ObjectViewDistance       = _logic getVariable ["BR_ObjectViewDistance",       3000];
 
@@ -22,6 +23,8 @@ BR_HunterUpdateDelay = 3;     // how often to retarget (seconds)
 BR_FinishTimeout     = 90;    // seconds after all players are marked finished
 BR_SecondsPerGate    = 8;     // estimated seconds between gates (used for gap-calculation in the HUD)
 BR_Gates             = [];    // Array needed for the gates
+BR_GraceTime         = 10;    // seconds of protection for a player on foot after an intercepted lethal hit
+BR_AmmoRefillDelay   = 10;    // seconds after a shot/throw until magazines are refilled
 
 // Side relations: hunters (OPFOR) attack target (INDEPENDENT)
 // Players (BLUFOR) and hunters are mutually friendly
@@ -68,6 +71,9 @@ publicVariable "BR_SecondsPerGate";
 publicVariable "BR_Gates";
 publicVariable "BR_GatePartners";
 publicVariable "BR_LockVehiclesBeforeStart";
+publicVariable "BR_GraceTime";
+publicVariable "BR_AmmoRefill";
+publicVariable "BR_AmmoRefillDelay";
 publicVariable "BR_VehiclesInvulnerable";
 publicVariable "BR_ViewDistance";
 publicVariable "BR_ObjectViewDistance";

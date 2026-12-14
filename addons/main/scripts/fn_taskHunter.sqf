@@ -26,6 +26,7 @@ BattleRacer_fnc_taskHunter = {
         while {
             alive _h && alive _t && !isNull _t && BR_Started &&
             (vehicle (BR_Leaderboard select 0 select 0)) == _t &&
+            !(_t getVariable ["br_protected", false]) &&
             isNil { (BR_Leaderboard select 0 select 0) getVariable "br_airlift_protected" }
         } do {
             sleep BR_HunterUpdateDelay;
