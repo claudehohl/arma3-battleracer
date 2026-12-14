@@ -6,17 +6,20 @@ if (!hasInterface) exitWith {};
 // Lock engine until race start (aircraft keep their fuel to avoid crashing)
 if (BR_LockVehiclesBeforeStart) then {
     [] spawn {
-        waitUntil { !isNull objectParent player };
-        private _isAir = (vehicle player) isKindOf "Air";
+        // Ski carriers count as on foot: never lock them
+        waitUntil { sleep 0.5; ([player] call BattleRacer_fnc_raceVehicle) != player || { !isNil "BR_Started" && {BR_Started} } };
+        private _veh = [player] call BattleRacer_fnc_raceVehicle;
+        if (_veh == player) exitWith {};
+        private _isAir = _veh isKindOf "Air";
         while { isNil "BR_Started" || !BR_Started } do {
             if (!_isAir) then {
-                (vehicle player) setFuel 0;
-                (vehicle player) engineOn false;
+                _veh setFuel 0;
+                _veh engineOn false;
             };
             sleep 0.5;
         };
-        if (!_isAir) then { (vehicle player) setFuel 1; };
-        (vehicle player) engineOn true;
+        if (!_isAir) then { _veh setFuel 1; };
+        _veh engineOn true;
     };
 };
 
@@ -28,7 +31,7 @@ player setVariable ["br_lapStartTime", serverTime, false];
 // Refill magazines to race-start stock (option in BattleRacer Config)
 if (BR_AmmoRefill) then { [] call BattleRacer_fnc_ammoRefill; };
 
-private _raceVeh = vehicle player;
+private _raceVeh = [player] call BattleRacer_fnc_raceVehicle;
 if (_raceVeh != player) then {
     // Save starting inventory for respawn
     player setVariable ["br_startItemCargo",     getItemCargo _raceVeh];

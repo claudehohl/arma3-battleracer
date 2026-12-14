@@ -7,7 +7,7 @@
 class CfgPatches {
     class BattleRacer_battleracer {
         name        = "BattleRacer";
-        units[]     = {"BattleRacer_ConfigModule", "BattleRacer_ActionCamera", "BattleRacer_HunterGroupModule", "BattleRacer_HeliAirliftModule", "BattleRacer_ExplodeModule", "BattleRacer_LetItFallModule"};
+        units[]     = {"BattleRacer_ConfigModule", "BattleRacer_ActionCamera", "BattleRacer_HunterGroupModule", "BattleRacer_HeliAirliftModule", "BattleRacer_ExplodeModule", "BattleRacer_LetItFallModule", "BattleRacer_HitProxy"};
         weapons[]   = {};
         requiredVersion = 2.02;
         requiredAddons[] = {"A3_Modules_F"};
@@ -23,6 +23,7 @@ class CfgFactionClasses {
 
 class CfgVehicles {
     class Logic;
+    class NonStrategic;
     class Module_F : Logic {
         class AttributesBase {
             class Edit;
@@ -304,6 +305,19 @@ class CfgVehicles {
             description = "Synchronize this module with vehicles/units to define a hunter group. They will start attacking the race leader when the leader reaches the configured lap.";
         };
     };
+
+    // Invisible shape that bullets hit (Fire Geometry only, no collision):
+    // two slabs above and below the aim point with an open gap, so the AI
+    // still sees its target (a full box made it stop firing). Attached to
+    // the invisible carrier of RIP - Skis, where the AI aims at a skier
+    // with a raised weapon (fn_playerProtection). The model is written by
+    // tools/hitproxy.py.
+    class BattleRacer_HitProxy : NonStrategic {
+        scope       = 1;
+        displayName = "BattleRacer Hit Proxy";
+        model       = "\z\battleracer\addons\main\data\br_hitproxy.p3d";
+        destrType   = "DestructNo";
+    };
 };
 
 class CfgEditorCategories {
@@ -411,6 +425,8 @@ class CfgRemoteExec {
         class BattleRacer_fnc_showFinish          { allowedTargets = 0; };
         class BattleRacer_fnc_letItFall           { allowedTargets = 0; };
         class BattleRacer_fnc_blinkUnit           { allowedTargets = 0; };
+        class BattleRacer_fnc_registerHitProxy    { allowedTargets = 2; };
+        class BattleRacer_fnc_carrierHit          { allowedTargets = 1; };
         class BattleRacer_fnc_markHelipad  { allowedTargets = 0; jip = 1; };
     };
 };

@@ -22,7 +22,8 @@ BattleRacer_fnc_countMagazines = {
 
 player setVariable ["br_ammoTarget", [player] call BattleRacer_fnc_countMagazines];
 
-player addEventHandler ["Fired", {
+// FiredMan (not Fired): also fires while the skier sits in a ski carrier
+player addEventHandler ["FiredMan", {
     params ["_unit"];
     if (_unit getVariable ["br_refillPending", false]) exitWith {};
     _unit setVariable ["br_refillPending", true];

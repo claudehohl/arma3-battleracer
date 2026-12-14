@@ -99,7 +99,7 @@ private _normalizedGroups = [];
                     };
                 } else {
                     // Target: the leader's vehicle, or the leader himself when on foot
-                    private _leaderVeh = vehicle _leaderPlayer;
+                    private _leaderVeh = [_leaderPlayer] call BattleRacer_fnc_raceVehicle;
                     if (_leaderVeh getVariable ["br_protected", false]) then {
                         // Grace time after respawn / intercepted hit – release target
                         if (!isNull BR_CurrentTarget) then {
@@ -137,7 +137,7 @@ private _normalizedGroups = [];
         // Runs AFTER target detection, so BR_CurrentTarget is already up to date
         if (BR_VehiclesInvulnerable) then {
             {
-                private _veh = vehicle _x;
+                private _veh = [_x] call BattleRacer_fnc_raceVehicle;
                 if (_veh != _x && _veh != BR_CurrentTarget) then {
                     [_veh, true] remoteExec ["BattleRacer_fnc_setVehProtection", 0];
                 };
@@ -152,7 +152,7 @@ private _normalizedGroups = [];
 
     // Remove protection from all player vehicles
     {
-        private _veh = vehicle _x;
+        private _veh = [_x] call BattleRacer_fnc_raceVehicle;
         if (_veh != _x) then {
             [_veh, false] remoteExec ["BattleRacer_fnc_setVehProtection", 0];
         };
