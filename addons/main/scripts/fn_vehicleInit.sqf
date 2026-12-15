@@ -31,6 +31,9 @@ player setVariable ["br_lapStartTime", serverTime, false];
 // Refill magazines to race-start stock (option in BattleRacer Config)
 if (BR_AmmoRefill) then { [] call BattleRacer_fnc_ammoRefill; };
 
+// Red smoke behind the hunted racer, powder-snow dust behind the others (options in BattleRacer Config)
+if (BR_SmokeHunted || BR_SmokeDust) then { [] spawn BattleRacer_fnc_racerSmoke; };
+
 private _raceVeh = [player] call BattleRacer_fnc_raceVehicle;
 if (_raceVeh != player) then {
     // Save starting inventory for respawn

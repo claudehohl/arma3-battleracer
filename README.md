@@ -40,6 +40,8 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Lock vehicles before race start | on | No fuel and engine off until countdown ends |
 | Invulnerable Vehicles | on | Permanent invulnerability. Off = 10s grace after spawn |
 | Refill ammunition | off | Refills each player's magazines and grenades to the race-start amount, 10s after firing or throwing |
+| Mark hunted racer with red smoke | off | The racer the hunters attack trails red smoke while moving (not during grace time) |
+| Powder snow dust behind racers | off | All other racers trail white dust while moving, denser at higher speed |
 | View Distance | 4000 | Server and client view distance in meters |
 | Object View Distance | 3000 | Object view distance in meters |
 

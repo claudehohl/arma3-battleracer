@@ -12,6 +12,8 @@ BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",          
 BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
 BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
 BR_AmmoRefill               = _logic getVariable ["BR_AmmoRefill",               false];
+BR_SmokeHunted              = _logic getVariable ["BR_SmokeHunted",              false];
+BR_SmokeDust                = _logic getVariable ["BR_SmokeDust",                false];
 BR_ViewDistance             = _logic getVariable ["BR_ViewDistance",             4000];
 BR_ObjectViewDistance       = _logic getVariable ["BR_ObjectViewDistance",       3000];
 
@@ -74,6 +76,8 @@ publicVariable "BR_GatePartners";
 publicVariable "BR_LockVehiclesBeforeStart";
 publicVariable "BR_GraceTime";
 publicVariable "BR_AmmoRefill";
+publicVariable "BR_SmokeHunted";
+publicVariable "BR_SmokeDust";
 publicVariable "BR_AmmoRefillDelay";
 publicVariable "BR_HitsLethal";
 publicVariable "BR_VehiclesInvulnerable";
@@ -125,7 +129,9 @@ BattleRacer_fnc_registerHitProxy = {
 BattleRacer_fnc_setVehProtection = {
     params ["_veh", "_protect"];
     if (isNull _veh) exitWith {};
-    if (_veh isKindOf "CAManBase") exitWith { _veh setVariable ["br_hunted", !_protect]; };
+    // Local flag on every machine: read by fn_playerProtection and fn_racerSmoke
+    _veh setVariable ["br_hunted", !_protect];
+    if (_veh isKindOf "CAManBase") exitWith {};
     _veh allowDamage (!_protect);
 };
 

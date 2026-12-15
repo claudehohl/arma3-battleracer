@@ -100,6 +100,22 @@ class CfgVehicles {
                 typeName     = "BOOL";
             };
 
+            class BR_SmokeHunted : Checkbox {
+                property     = "BR_SmokeHunted";
+                displayName  = "Mark hunted racer with red smoke";
+                tooltip      = "If checked, the racer the hunters attack trails red smoke while moving. Not during the grace time after a respawn or shot-down.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
+            class BR_SmokeDust : Checkbox {
+                property     = "BR_SmokeDust";
+                displayName  = "Powder snow dust behind racers";
+                tooltip      = "If checked, all other racers trail white dust while moving, denser at higher speed.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
             class BR_ViewDistance : Edit {
                 property     = "BR_ViewDistance";
                 displayName  = "View Distance (m)";
@@ -461,6 +477,7 @@ class CfgFunctions {
             class blinkUnit          {};
             class playerProtection   {};
             class ammoRefill         {};
+            class racerSmoke         {};
         };
     };
 };
