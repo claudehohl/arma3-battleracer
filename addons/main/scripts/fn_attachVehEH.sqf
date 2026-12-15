@@ -4,6 +4,9 @@
 // ============================================================
 params ["_veh"];
 
+// Marks the vehicle as handled, so GetInMan (fn_vehicleInit) does not attach twice
+_veh setVariable ["br_ehAttached", true, true];
+
 // ── Helper: spawn replacement vehicle, restore inventory, blink, protect ──
 // Runs in its own thread (spawned). Boats spawn in place; land vehicles
 // wait until the player is on the ground, then spawn 3m in front.
@@ -16,6 +19,7 @@ private _fnc_respawnVehicle = {
         player allowDamage false;
         private _pos = getPos player;
         _newVeh = createVehicle [_type, _pos, [], 0, "NONE"];
+        _newVeh setVariable ["br_ehAttached", true, true];
         _newVeh setDir (getDir player);
         _newVeh allowDamage false;
         player moveInDriver _newVeh;
@@ -35,6 +39,7 @@ private _fnc_respawnVehicle = {
             player modelToWorld [0, 3, 0]
         };
         _newVeh = createVehicle [_type, _pos, [], 0, "NONE"];
+        _newVeh setVariable ["br_ehAttached", true, true];
         _newVeh setDir (getDir player);
         _newVeh allowDamage false;
     };
@@ -96,7 +101,8 @@ _veh addEventHandler ["Killed", {
 }];
 
 // Single monitor thread per vehicle:
-// Wait for someone to get in, then wait until everyone is out → explode + respawn.
+// Wait for someone to get in, then wait until everyone is out or the vehicle
+// can no longer move (e.g. engine shot) → explode + respawn.
 [_veh, typeOf _veh, _veh isKindOf "Ship", _fnc_respawnVehicle] spawn {
     params ["_v", "_type", "_isBoat", "_fnc"];
 
@@ -104,8 +110,15 @@ _veh addEventHandler ["Killed", {
     waitUntil { sleep 0.5; crew _v isNotEqualTo [] || !alive _v || !BR_Started };
     if (!alive _v || !BR_Started) exitWith {};
 
-    // Phase 2: wait until vehicle is empty again
-    waitUntil { sleep 0.5; crew _v isEqualTo [] || !alive _v || !BR_Started };
+    // Phase 2: wait until vehicle is empty again or disabled
+    // (3 s grace, so a short glitch does not blow it up)
+    waitUntil {
+        sleep 0.5;
+        if (alive _v && BR_Started && { crew _v isNotEqualTo [] } && { !canMove _v }) then {
+            sleep 3;
+        };
+        crew _v isEqualTo [] || !alive _v || !BR_Started || !canMove _v
+    };
     if (!alive _v || !BR_Started) exitWith {};
 
     // If Killed EH already handled this vehicle, don't double-respawn

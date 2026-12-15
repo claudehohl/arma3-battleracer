@@ -9,6 +9,7 @@ A complete multiplayer racing system for Arma 3. Place gates in the Eden Editor,
 - **Race system** — auto-detected gates, configurable lap count, ready-system, countdown, leaderboard, lap times, finish screen, sounds, live HUD per player
 - **Three gate types** — standard archway, circle (for aircraft), buoy pair (for boats)
 - **AI hunters** — non-player units attack the current leader, with optional lap-gated escalation groups
+- **Vehicle respawn** — a race vehicle that is destroyed, left empty or can no longer move (3 s) explodes and a fresh one spawns in front of the player; this also applies to vehicles a player starts driving during the race (e.g. snowmobiles after a ski stage)
 - **Action cameras** — static and chase modes, scoped to specific laps, optional dolly motion
 - **Heli Airlift** — sling-load ground vehicles between map locations
 - **Explode** and **Let It Fall** modules — trigger-based, lap-gated environmental drama

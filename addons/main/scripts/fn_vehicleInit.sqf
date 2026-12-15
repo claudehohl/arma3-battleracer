@@ -45,6 +45,23 @@ if (_raceVeh != player) then {
     [_raceVeh] call BattleRacer_fnc_attachVehEH;
 };
 
+// Vehicles taken during the race (e.g. skis first, snowmobiles from the middle
+// station on) get the same explode/respawn logic as the start vehicle.
+player addEventHandler ["GetInMan", {
+    params ["_unit", "_role", "_veh"];
+    if (!BR_Started || _role != "driver") exitWith {};
+    if (BR_OnFootCarrierTypes findIf { _veh isKindOf _x } >= 0) exitWith {};
+    if (_veh getVariable ["br_ehAttached", false]) exitWith {};
+
+    // A respawn restores this vehicle's cargo, not the start vehicle's
+    player setVariable ["br_startItemCargo",     getItemCargo _veh];
+    player setVariable ["br_startWeaponCargo",   getWeaponCargo _veh];
+    player setVariable ["br_startMagazineCargo", getMagazineCargo _veh];
+    player setVariable ["br_startBackpackCargo", getBackpackCargo _veh];
+
+    [_veh] call BattleRacer_fnc_attachVehEH;
+}];
+
 // Player markers on the map
 [] spawn {
     private _markers = [];
