@@ -38,7 +38,7 @@ import sys
 
 # Half sizes of the proxy in metres (x across, y up, z along the carrier).
 # The size decides how easily the hunters hit; together with
-# BR_CarrierHitsLethal in fn_moduleInit.sqf it sets how long a skier lasts.
+# BR_HitsLethal in fn_moduleInit.sqf it sets how long a skier lasts.
 # ESTIMATE, to be tuned in game.
 HALF_X = 0.5
 HALF_Y = 0.75

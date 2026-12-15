@@ -3,9 +3,12 @@
 // Players are invulnerable, except the hunted leader on foot
 // (br_hunted, set by the server via setVehProtection). A ski carrier
 // (BR_OnFootCarrierTypes) counts as on foot.
-// A lethal hit is intercepted: no death, full heal, speed to zero,
-// blink, then BR_GraceTime seconds of protection during which hunters
-// back off (fn_aiHunter / fn_taskHunter check br_protected).
+// Hits are counted, not taken as Arma damage: a heavy machine gun kills
+// with almost every hit (measured 2026-12-15: the first hit, in the head,
+// was lethal). After BR_HitsLethal hits the player is shot down: full
+// heal, speed to zero, blink, then BR_GraceTime seconds of protection
+// during which hunters back off (fn_aiHunter / fn_taskHunter check
+// br_protected).
 // ============================================================
 if (!hasInterface) exitWith {};
 
@@ -25,7 +28,7 @@ BattleRacer_fnc_playerVulnerable = {
 BattleRacer_fnc_playerShotDown = {
     params ["_u"];
     _u setVariable ["br_protected", true, true];
-    _u setVariable ["br_carrierHits", 0];
+    _u setVariable ["br_hits", 0];
     _u allowDamage false;
 
     // Lose all speed where the hit happened. RIP - Skis keeps the speed
@@ -45,12 +48,39 @@ BattleRacer_fnc_playerShotDown = {
     };
 };
 
+// One hit on the hunted player: from a projectile on the player himself
+// (weapon lowered) or, sent by the server, on the hit proxy of his ski
+// carrier (weapon raised). BR_HitsLethal hits = shot down.
+BattleRacer_fnc_playerHit = {
+    if !([player] call BattleRacer_fnc_playerVulnerable) exitWith {};
+    private _hits = (player getVariable ["br_hits", 0]) + 1;
+    player setVariable ["br_hits", _hits];
+    if (_hits >= BR_HitsLethal) then { [player] call BattleRacer_fnc_playerShotDown; };
+};
+
 player addEventHandler ["HandleDamage", {
     params ["_unit", "_selection", "_damage", "_source", "_projectile", "_hitIndex"];
 
     private _old = if (_hitIndex < 0) then { damage _unit } else { _unit getHitIndex _hitIndex };
 
     if !([_unit] call BattleRacer_fnc_playerVulnerable) exitWith { _old };
+
+    // Projectile: count the hit, take no damage. One bullet calls this EH
+    // once per hit point in the same frame; it counts once.
+    if (_projectile != "") exitWith {
+        private _key = [diag_frameNo, _source, _projectile];
+        if (_unit getVariable ["br_lastHit", []] isNotEqualTo _key) then {
+            _unit setVariable ["br_lastHit", _key];
+            [] call BattleRacer_fnc_playerHit;
+        };
+        _old
+    };
+
+    // No projectile (fall, collision). While RIP - Skis protects (jumps,
+    // steep runs, slope changes at speed – most of a ski run) it stays
+    // harmless, as the ski mod wants; otherwise Arma damage, and a lethal
+    // one shoots the player down instead of killing him.
+    if (!isNil { _unit getVariable "RIP_SKI_dmgSaved" }) exitWith { _old };
     if (_damage < 0.9) exitWith { _damage };
 
     [_unit] call BattleRacer_fnc_playerShotDown;
@@ -60,29 +90,21 @@ player addEventHandler ["HandleDamage", {
 // Ski carrier (weapon raised): the AI aims at the invisible carrier, 2 m
 // above the skier, and its bullets fly through there. An invisible hit
 // proxy (BattleRacer_HitProxy: two slabs with an open gap at the aim point,
-// so the AI keeps its line of fire) hangs at that aim point;
-// the server counts its HitPart events and sends each hit here.
-// BR_CarrierHitsLethal hits = shot down.
-BattleRacer_fnc_carrierHit = {
-    if !([player] call BattleRacer_fnc_playerVulnerable) exitWith {};
-    private _hits = (player getVariable ["br_carrierHits", 0]) + 1;
-    player setVariable ["br_carrierHits", _hits];
-    if (_hits >= BR_CarrierHitsLethal) then { [player] call BattleRacer_fnc_playerShotDown; };
-};
+// so the AI keeps its line of fire) hangs at that aim point; the server
+// counts its HitPart events and sends each hit here (BattleRacer_fnc_playerHit).
 
 // Keep allowDamage in line with the wanted state (4× per second, local only).
-// Ski mods (RIP - Skis) switch damage off during jumps and later restore the
-// state they saved: while they hold a saved state, write ours into it.
+// RIP - Skis switches damage off for most of a ski run (measured 2026-12-15:
+// 41 of 45 s) and later restores the state it saved. We set allowDamage
+// regardless – the HandleDamage EH above keeps falls harmless while the mod
+// protects – and write our state into its saved one, so its restore agrees.
 [] spawn {
     while { true } do {
         private _want  = [player] call BattleRacer_fnc_playerVulnerable;
+        if (isDamageAllowed player isNotEqualTo _want) then { player allowDamage _want; };
         private _saved = player getVariable "RIP_SKI_dmgSaved";
-        if (isNil "_saved") then {
-            if (isDamageAllowed player isNotEqualTo _want) then { player allowDamage _want; };
-        } else {
-            if (_saved isNotEqualTo [_want, false]) then {
-                player setVariable ["RIP_SKI_dmgSaved", [_want, false]];
-            };
+        if (!isNil "_saved" && { _saved isNotEqualTo [_want, false] }) then {
+            player setVariable ["RIP_SKI_dmgSaved", [_want, false]];
         };
 
         // Hit proxy: only while hunted and in a ski carrier. A new carrier

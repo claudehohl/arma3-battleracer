@@ -426,7 +426,7 @@ class CfgRemoteExec {
         class BattleRacer_fnc_letItFall           { allowedTargets = 0; };
         class BattleRacer_fnc_blinkUnit           { allowedTargets = 0; };
         class BattleRacer_fnc_registerHitProxy    { allowedTargets = 2; };
-        class BattleRacer_fnc_carrierHit          { allowedTargets = 1; };
+        class BattleRacer_fnc_playerHit           { allowedTargets = 1; };
         class BattleRacer_fnc_markHelipad  { allowedTargets = 0; jip = 1; };
     };
 };

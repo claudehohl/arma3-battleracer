@@ -25,7 +25,7 @@ BR_SecondsPerGate    = 8;     // estimated seconds between gates (used for gap-c
 BR_Gates             = [];    // Array needed for the gates
 BR_GraceTime         = 10;    // seconds of protection for a player on foot after an intercepted lethal hit
 BR_AmmoRefillDelay   = 10;    // seconds after a shot/throw until magazines are refilled
-BR_CarrierHitsLethal = 3;     // hits on a ski carrier (weapon raised) that count as shot down
+BR_HitsLethal        = 20;    // hits on a hunted player on foot (or his ski carrier) that count as shot down
 
 // Side relations: hunters (OPFOR) attack target (INDEPENDENT)
 // Players (BLUFOR) and hunters are mutually friendly
@@ -75,7 +75,7 @@ publicVariable "BR_LockVehiclesBeforeStart";
 publicVariable "BR_GraceTime";
 publicVariable "BR_AmmoRefill";
 publicVariable "BR_AmmoRefillDelay";
-publicVariable "BR_CarrierHitsLethal";
+publicVariable "BR_HitsLethal";
 publicVariable "BR_VehiclesInvulnerable";
 publicVariable "BR_ViewDistance";
 publicVariable "BR_ObjectViewDistance";
@@ -115,7 +115,7 @@ BattleRacer_fnc_registerHitProxy = {
         // Only hunters count, never another racer
         if (isPlayer _shooter || { isPlayer effectiveCommander _shooter }) exitWith {};
         private _u = _proxy getVariable ["br_proxyUnit", objNull];
-        if (!isNull _u) then { [] remoteExec ["BattleRacer_fnc_carrierHit", _u]; };
+        if (!isNull _u) then { [] remoteExec ["BattleRacer_fnc_playerHit", _u]; };
     }];
 };
 

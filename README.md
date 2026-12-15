@@ -47,7 +47,7 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 
 Optional. Without it, every non-player unit on the map becomes a hunter and attacks whoever is currently leading the race. With it, you can group units and set per-group activation laps.
 
-Hunters attack the leader's vehicle. A leader on foot (e.g. a ski race) is attacked directly: players are otherwise invulnerable, but the hunted leader on foot can be hit. A lethal hit does not kill the player — they are healed, blink, and are protected and left alone for 10 seconds, just like a respawned vehicle. Ski carriers of the *RIP - Skis* mod count as on foot (with the weapon raised, the AI aims at the mod's invisible carrier above the skier; an invisible hit proxy there counts the hits, and 3 hits count as shot down; a shot-down skier loses all speed); ACE Medical is bypassed for players.
+Hunters attack the leader's vehicle. A leader on foot (e.g. a ski race) is attacked directly: players are otherwise invulnerable, but the hunted leader on foot can be hit. Hits are counted instead of taken as damage: after 20 hits the player is shot down, not killed — they are healed, lose all speed, blink, and are protected and left alone for 10 seconds, just like a respawned vehicle. Ski carriers of the *RIP - Skis* mod count as on foot (with the weapon raised, the AI aims at the mod's invisible carrier above the skier; an invisible hit proxy there counts the hits); ACE Medical is bypassed for players.
 
 Sync units to the module. Settings:
 
