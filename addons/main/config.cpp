@@ -87,9 +87,17 @@ class CfgVehicles {
             class BR_VehiclesInvulnerable : Checkbox {
                 property     = "BR_VehiclesInvulnerable";
                 displayName  = "Invulnerable Vehicles";
-                tooltip      = "If checked, race vehicles are permanently invulnerable. If unchecked, vehicles are only invulnerable for 10 seconds after spawning/respawning, then become vulnerable.";
+                tooltip      = "If checked, race vehicles are permanently invulnerable. If unchecked, vehicles are only invulnerable for the grace time after spawning/respawning, then become vulnerable.";
                 defaultValue = "true";
                 typeName     = "BOOL";
+            };
+
+            class BR_GraceTime : Edit {
+                property     = "BR_GraceTime";
+                displayName  = "Grace Time (s)";
+                tooltip      = "Seconds of protection after a vehicle respawn or after a player on foot is shot down. During this time the racer takes no damage, the hunters leave him alone and he trails no red smoke.";
+                defaultValue = "20";
+                typeName     = "NUMBER";
             };
 
             class BR_AmmoRefill : Checkbox {

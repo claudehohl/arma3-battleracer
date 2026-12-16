@@ -72,7 +72,7 @@ private _fnc_respawnVehicle = {
     _newVeh allowDamage false;
     _newVeh setVariable ["br_protected", true, true];
     [_newVeh] spawn {
-        sleep 10;
+        sleep BR_GraceTime;
         (_this select 0) allowDamage true;
         (_this select 0) setVariable ["br_protected", false, true];
     };

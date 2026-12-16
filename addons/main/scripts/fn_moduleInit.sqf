@@ -11,6 +11,7 @@ BR_ShowGateLight            = _logic getVariable ["BR_ShowGateLight",           
 BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",           true];
 BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
 BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
+BR_GraceTime                = _logic getVariable ["BR_GraceTime",                20];    // seconds of protection after a vehicle respawn or a shot-down on foot
 BR_AmmoRefill               = _logic getVariable ["BR_AmmoRefill",               false];
 BR_SmokeHunted              = _logic getVariable ["BR_SmokeHunted",              false];
 BR_SmokeDust                = _logic getVariable ["BR_SmokeDust",                false];
@@ -25,7 +26,6 @@ BR_HunterUpdateDelay = 3;     // how often to retarget (seconds)
 BR_FinishTimeout     = 90;    // seconds after all players are marked finished
 BR_SecondsPerGate    = 8;     // estimated seconds between gates (used for gap-calculation in the HUD)
 BR_Gates             = [];    // Array needed for the gates
-BR_GraceTime         = 10;    // seconds of protection for a player on foot after an intercepted lethal hit
 BR_AmmoRefillDelay   = 10;    // seconds after a shot/throw until magazines are refilled
 BR_HitsLethal        = 20;    // hits on a hunted player on foot (or his ski carrier) that count as shot down
 
