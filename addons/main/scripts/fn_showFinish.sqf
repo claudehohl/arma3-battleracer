@@ -20,7 +20,8 @@ if (!hasInterface) exitWith {};
     waitUntil { !isNil "BR_Results" && BR_Results isNotEqualTo [] };
     sleep 0.5;
 
-    cutText ["", "PLAIN", 0];
+    uiNamespace setVariable ["br_hudDone", true];
+    ("BR_HUD" call BIS_fnc_rscLayer) cutText ["", "PLAIN", 0];
 
     private _finVeh = player getVariable ["br_finishVeh", objNull];
     if (!isNull _finVeh) then { deleteVehicle _finVeh; };

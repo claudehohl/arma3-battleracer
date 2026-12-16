@@ -469,6 +469,7 @@ class CfgFunctions {
             file = "z\battleracer\addons\main\scripts";
             class moduleInit         {};
             class hudInit            {};
+            class hudCreate          {};
             class checkGate          {};
             class completeLap        {};
             class showFinish         {};
