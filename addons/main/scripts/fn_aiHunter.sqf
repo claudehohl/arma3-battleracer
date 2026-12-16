@@ -8,6 +8,13 @@ waitUntil { !isNil "BR_HunterSkill" };
 
 BR_CurrentTarget = objNull;
 
+// Dynamic simulation: hunter groups sleep until a player comes within
+// BR_DynSimDistance (set per group in BattleRacer_fnc_makeHunterGroup).
+// Coef 1: the distance stays the same when the player moves.
+enableDynamicSimulationSystem true;
+"Group" setDynamicSimulationDistance BR_DynSimDistance;
+"IsMoving" setDynamicSimulationDistanceCoef 1;
+
 // Normalize all non-player units to BLUFOR so they don't fight each other before race start
 private _normalizedGroups = [];
 {
@@ -66,12 +73,36 @@ private _normalizedGroups = [];
         private _grp = group (_crew select 0);
         if (!isNull _grp && !(_grp in _processedGroups)) then {
             _processedGroups pushBack _grp;
-            (units _grp) joinSilent createGroup [east, true];
+            [_grp] call BattleRacer_fnc_makeHunterGroup;
         };
     } forEach BR_HunterUnits;
 
+    // Only players wake sleeping hunters: no AI unit may trigger dynamic
+    // simulation. Repeated in the loop for units created later.
+    private _fnc_aiNoTrigger = {
+        { if (!isPlayer _x && { canTriggerDynamicSimulation _x }) then { _x triggerDynamicSimulation false; }; } forEach allUnits;
+    };
+    call _fnc_aiNoTrigger;
+
     while { !isNil "BR_Started" && {BR_Started} } do {
         sleep BR_HunterCheckDelay;
+
+        call _fnc_aiNoTrigger;
+
+        // Aircraft: once a player has come near, keep them awake for good –
+        // else a heli that chases the leader away from all players falls
+        // asleep again and hangs in the air
+        {
+            if (!isNull _x && { alive _x && { _x isKindOf "Air" } }) then {
+                private _grp = group (driver _x);
+                if (dynamicSimulationEnabled _grp) then {
+                    private _h = _x;
+                    if (allPlayers findIf { _x distance _h < BR_DynSimDistance } >= 0) then {
+                        _grp enableDynamicSimulation false;
+                    };
+                };
+            };
+        } forEach BR_HunterUnits;
 
         // Target detection first, so BR_CurrentTarget is up to date
         // before the protection block decides which vehicles to protect

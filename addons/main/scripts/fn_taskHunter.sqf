@@ -1,6 +1,18 @@
 // ============================================================
 // fn_taskHunter.sqf – Assign AI hunter to target
 // ============================================================
+
+// Move a group's units into a new OPFOR group with dynamic simulation:
+// the hunters sleep until a player comes within BR_DynSimDistance.
+// (Dynamic simulation is per group, so the new group must get it again.)
+BattleRacer_fnc_makeHunterGroup = {
+    params ["_grp"];
+    private _new = createGroup [east, true];
+    (units _grp) joinSilent _new;
+    _new enableDynamicSimulation true;
+    _new
+};
+
 BattleRacer_fnc_taskHunter = {
     params ["_hunter", "_target"];
     if (!isServer) exitWith {};
