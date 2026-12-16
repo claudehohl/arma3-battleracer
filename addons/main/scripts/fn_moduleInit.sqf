@@ -8,6 +8,7 @@ params ["_logic", "_units", "_activated"];
 BR_TotalLaps                = _logic getVariable ["BR_TotalLaps",                3];
 BR_ReverseGates             = _logic getVariable ["BR_ReverseGates",             false];
 BR_ShowGateLight            = _logic getVariable ["BR_ShowGateLight",            true];
+BR_ShowTrackOnMap           = _logic getVariable ["BR_ShowTrackOnMap",           true];  // false: map markers hidden until race start
 BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",           true];
 BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
 BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
@@ -137,6 +138,7 @@ BattleRacer_fnc_setVehProtection = {
 };
 
 // Create map markers
+private _trackMarkers = [];   // all gate and arrow markers (hidden until race start if !BR_ShowTrackOnMap)
 {
     private _gate    = _x;
     private _idx     = _forEachIndex;
@@ -166,6 +168,7 @@ BattleRacer_fnc_setVehProtection = {
         _mName setMarkerTextLocal  format ["T%1", _idx + 1];
     }};
     _mName setMarkerSizeLocal [0.5, 0.5];
+    _trackMarkers pushBack _mName;
 } forEach BR_Gates;
 
 // Track arrows
@@ -188,6 +191,17 @@ for "_i" from 1 to (count BR_Gates - 2) do {
     _mLine setMarkerColorLocal "ColorOrange";
     _mLine setMarkerSizeLocal  [0.4, 0.4];
     _mLine setMarkerDirLocal (_posA getDir _posB);
+    _trackMarkers pushBack _mLine;
+};
+
+// Surprise race: hide the track on the map until the race starts
+// (JIP after the start: BR_Started is already true, markers show at once)
+if (!BR_ShowTrackOnMap) then {
+    { _x setMarkerAlphaLocal 0; } forEach _trackMarkers;
+    _trackMarkers spawn {
+        waitUntil { !isNil "BR_Started" && { BR_Started } };
+        { _x setMarkerAlphaLocal 1; } forEach _this;
+    };
 };
 
 // Sync game time to server system time

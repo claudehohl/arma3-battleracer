@@ -37,6 +37,7 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Number of Laps | 3 | How many laps to win |
 | Reverse Gate Order | off | Drives gates in reverse (`gate_XX` down to `gate_01`) |
 | Mark next gate with light | on | White light beam over the next gate |
+| Show track on map before start | on | Off = gate and arrow markers stay hidden until the race starts (surprise race) |
 | Sync time of day to server | on | Sets in-game time to the server's system clock at start |
 | Lock vehicles before race start | on | No fuel and engine off until countdown ends |
 | Invulnerable Vehicles | on | Permanent invulnerability. Off = grace time after spawn |

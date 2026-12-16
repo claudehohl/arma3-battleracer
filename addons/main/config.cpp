@@ -68,6 +68,14 @@ class CfgVehicles {
                 typeName     = "BOOL";
             };
 
+            class BR_ShowTrackOnMap : Checkbox {
+                property     = "BR_ShowTrackOnMap";
+                displayName  = "Show track on map before start";
+                tooltip      = "If unchecked, gate and arrow markers are hidden on the map until the race starts (surprise race).";
+                defaultValue = "true";
+                typeName     = "BOOL";
+            };
+
             class BR_SyncSystemTime : Checkbox {
                 property     = "BR_SyncSystemTime";
                 displayName  = "Sync time of day to server";
