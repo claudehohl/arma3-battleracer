@@ -9,9 +9,84 @@ _veh setVariable ["br_ehAttached", true, true];
 
 // ── Helper: spawn replacement vehicle, restore inventory, blink, protect ──
 // Runs in its own thread (spawned). Boats spawn in place; land vehicles
-// wait until the player is on the ground, then spawn 3m in front.
+// wait until the player is on the ground, then spawn on the road nearest to
+// the spot 3m in front (or 3m in front when no road is within 30m).
 private _fnc_respawnVehicle = {
     params ["_type", "_isBoat"];
+
+    // Finds a spawn spot on a road near the player, as close as possible to
+    // the spot 3m in view direction. Looking over a guard rail or out of a
+    // gallery thus gives the road beside or behind the player.
+    // Returns [posASL, dir] or [] when no road lies within 30m.
+    private _fnc_roadSpawnPos = {
+        private _pPos = getPosASL player;
+        private _eye  = eyeDirection player;
+        private _mag  = vectorMagnitude [_eye select 0, _eye select 1, 0];
+        private _view = if (_mag > 0.01) then {
+            [(_eye select 0) / _mag, (_eye select 1) / _mag, 0]
+        } else {
+            [sin (getDir player), cos (getDir player), 0]
+        };
+        private _want = _pPos vectorAdd (_view vectorMultiply 3);
+
+        // Sample each road centre line every metre. Shift sideways towards the
+        // wanted spot, but keep the car body on the road. Keep 5m from the
+        // player, so the car does not land on them.
+        private _cands = [];   // [dist to wanted spot, posASL, road dir, isBridge]
+        {
+            (getRoadInfo _x) params ["", "_width", "_isPed", "", "", "", "_beg", "_end", "_isBridge"];
+            if (_isPed || isNil "_beg" || isNil "_end") then { continue };
+            private _seg = _end vectorDiff _beg;
+            private _len = vectorMagnitude [_seg select 0, _seg select 1, 0];
+            if (_len < 0.5) then { continue };
+            private _u    = [(_seg select 0) / _len, (_seg select 1) / _len, 0];
+            private _n    = [-(_u select 1), _u select 0, 0];
+            private _half = 0 max (_width / 2 - 1.5);
+            for "_k" from 0 to (floor _len) do {
+                private _s   = _beg vectorAdd (_seg vectorMultiply (_k / _len));
+                private _lat = (((_want vectorDiff _s) vectorDotProduct _n) min _half) max (-_half);
+                private _q   = _s vectorAdd (_n vectorMultiply _lat);
+                if ((_q distance2D _pPos) >= 5) then {
+                    _cands pushBack [_q distance2D _want, _q, _u, _isBridge isEqualTo true];
+                };
+            };
+        } forEach (player nearRoads 30);
+
+        if (_cands isEqualTo []) exitWith { [] };
+        _cands sort true;
+
+        // Take the best spot with no other vehicle or person within 4m
+        private _pick = _cands select 0;
+        {
+            private _near = (ASLToAGL (_x select 1)) nearEntities [["LandVehicle", "Man"], 4];
+            if ((_near - [player]) isEqualTo []) exitWith { _pick = _x };
+        } forEach (_cands select [0, 40]);
+        _pick params ["", "_q", "_u", "_isBridge"];
+
+        // Height: terrain, or the bridge deck. The downward ray starts 3m
+        // above the road, so a gallery roof does not catch it.
+        private _z = getTerrainHeightASL _q;
+        if (_isBridge) then {
+            private _hits = lineIntersectsSurfaces [
+                _q vectorAdd [0, 0, 3], _q vectorAdd [0, 0, -5],
+                player, objNull, true, 1, "GEOM", "FIRE"
+            ];
+            if (_hits isNotEqualTo []) then { _z = ((_hits select 0) select 0) select 2 };
+        };
+
+        // Heading: the road direction closer to the view direction. Looking
+        // across the road (guard rail case): towards the next gate.
+        private _ref = _view;
+        if (abs (_u vectorDotProduct _view) < 0.3) then {
+            private _idx = player getVariable ["br_currentGate", 0];
+            if (!isNil "BR_Gates" && { _idx < count BR_Gates }) then {
+                _ref = (getPosASL (BR_Gates select _idx)) vectorDiff _q;
+            };
+        };
+        if ((_u vectorDotProduct _ref) < 0) then { _u = _u vectorMultiply -1 };
+
+        [[_q select 0, _q select 1, _z], (_u select 0) atan2 (_u select 1)]
+    };
 
     private _newVeh = objNull;
 
@@ -27,24 +102,41 @@ private _fnc_respawnVehicle = {
         private _tOut = time + 60;
         waitUntil { sleep 2; (getPosATL player select 2) < 2 || time > _tOut };
 
-        private _eyeDir = eyeDirection player;
-        private _dx = _eyeDir select 0;
-        private _dy = _eyeDir select 1;
-        private _mag = sqrt(_dx*_dx + _dy*_dy);
-        private _pos = if (_mag > 0.01) then {
-            [(getPos player select 0) + (_dx/_mag) * 3,
-             (getPos player select 1) + (_dy/_mag) * 3,
-             getPos player select 2]
+        private _spot = call _fnc_roadSpawnPos;
+        if (_spot isNotEqualTo []) then {
+            // CAN_COLLIDE: "NONE" searches a free spot and may push the car
+            // out of a gallery or off a bridge
+            _spot params ["_posASL", "_dir"];
+            _newVeh = createVehicle [_type, ASLToATL _posASL, [], 0, "CAN_COLLIDE"];
+            _newVeh setDir _dir;
+            _newVeh setPosASL (_posASL vectorAdd [0, 0, 0.3]);
         } else {
-            player modelToWorld [0, 3, 0]
+            // No road nearby: 3m in view direction
+            private _eyeDir = eyeDirection player;
+            private _dx = _eyeDir select 0;
+            private _dy = _eyeDir select 1;
+            private _mag = sqrt(_dx*_dx + _dy*_dy);
+            private _pos = if (_mag > 0.01) then {
+                [(getPos player select 0) + (_dx/_mag) * 3,
+                 (getPos player select 1) + (_dy/_mag) * 3,
+                 getPos player select 2]
+            } else {
+                player modelToWorld [0, 3, 0]
+            };
+            _newVeh = createVehicle [_type, _pos, [], 0, "NONE"];
+            _newVeh setDir (getDir player);
         };
-        _newVeh = createVehicle [_type, _pos, [], 0, "NONE"];
         _newVeh setVariable ["br_ehAttached", true, true];
-        _newVeh setDir (getDir player);
         _newVeh allowDamage false;
     };
 
     if (!BR_Started) exitWith {};
+
+    // Gate arrow and distance point to the new car until the player gets in
+    // (fn_drawGateArrow), at most 60s
+    if (!_isBoat) then {
+        player setVariable ["br_respawnTarget", [_newVeh, time + 60]];
+    };
 
     // Signal airlift system about the new vehicle
     player setVariable ["br_airlift_newVeh", _newVeh, true];

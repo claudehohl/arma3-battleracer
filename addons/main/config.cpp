@@ -9,7 +9,7 @@ class CfgPatches {
         name        = "BattleRacer";
         units[]     = {"BattleRacer_ConfigModule", "BattleRacer_ActionCamera", "BattleRacer_HunterGroupModule", "BattleRacer_HeliAirliftModule", "BattleRacer_ExplodeModule", "BattleRacer_LetItFallModule", "BattleRacer_HitProxy"};
         weapons[]   = {};
-        requiredVersion = 2.02;
+        requiredVersion = 2.08;
         requiredAddons[] = {"A3_Modules_F"};
     };
 };

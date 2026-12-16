@@ -24,14 +24,32 @@ BattleRacer_fnc_startGateArrow = {
 
         private _gate    = BR_Gates select _gateIdx;
         private _partner = BR_GatePartners select _gateIdx;
-        private _gatePos = if (!isNull _partner) then {
-            private _a = getPos _gate; private _b = getPos _partner;
-            [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2, ((_a select 2) + (_b select 2)) / 2]
-        } else { getPos _gate };
+
+        // Fresh replacement car (fn_attachVehEH): point there instead of the
+        // gate while the player is on foot, at most until the time runs out
+        private _toVeh = objNull;
+        private _rt = player getVariable ["br_respawnTarget", []];
+        if (_rt isNotEqualTo []) then {
+            _rt params ["_rv", "_until"];
+            if (alive _rv && { isNull objectParent player } && { time < _until }) then {
+                _toVeh = _rv;
+            } else {
+                player setVariable ["br_respawnTarget", nil];
+            };
+        };
+
+        private _gatePos = call {
+            if (!isNull _toVeh) exitWith { getPos _toVeh };
+            if (!isNull _partner) exitWith {
+                private _a = getPos _gate; private _b = getPos _partner;
+                [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2, ((_a select 2) + (_b select 2)) / 2]
+            };
+            getPos _gate
+        };
         private _dist    = (vehicle player) distance _gatePos;
 
         private _iconPos = +_gatePos;
-        _iconPos set [2, (_iconPos select 2) + 5];
+        _iconPos set [2, (_iconPos select 2) + ([5, 3] select !isNull _toVeh)];
 
         private _size = 5 min (2 max (5 - _dist * 0.015));
         private _label = if (_dist < 1000) then {
@@ -42,7 +60,7 @@ BattleRacer_fnc_startGateArrow = {
 
         drawIcon3D [
             "\A3\ui_f\data\map\markers\military\arrow_CA.paa",
-            [1, 0.85, 0, 1],
+            [[1, 0.85, 0, 1], [0.3, 1, 0.3, 1]] select !isNull _toVeh,   // green = car
             _iconPos,
             _size * 0.007,
             _size * 0.007,
@@ -64,10 +82,14 @@ BattleRacer_fnc_startGateArrow = {
             private _camU    = vectorNormalized ((positionCameraToWorld [0, 1, 0]) vectorDiff _o);
             private _camF    = vectorNormalized ((positionCameraToWorld [0, 0, 1]) vectorDiff _o);
 
-            private _gateFoot = if (!isNull _partner) then {
-                private _a = getPosASL _gate; private _b = getPosASL _partner;
-                [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2, ((_a select 2) + (_b select 2)) / 2]
-            } else { getPosASL _gate };
+            private _gateFoot = call {
+                if (!isNull _toVeh) exitWith { getPosASL _toVeh };
+                if (!isNull _partner) exitWith {
+                    private _a = getPosASL _gate; private _b = getPosASL _partner;
+                    [((_a select 0) + (_b select 0)) / 2, ((_a select 1) + (_b select 1)) / 2, ((_a select 2) + (_b select 2)) / 2]
+                };
+                getPosASL _gate
+            };
             private _gateDir = vectorNormalized (_gateFoot vectorDiff (getPosASL (vehicle player)));
             // Project gate direction into camera space (dot product with each basis vector)
             private _cx = _gateDir vectorDotProduct _camR;   // right component
