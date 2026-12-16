@@ -38,6 +38,7 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Reverse Gate Order | off | Drives gates in reverse (`gate_XX` down to `gate_01`) |
 | Mark next gate with light | on | White light beam over the next gate |
 | Show track on map before start | on | Off = gate and arrow markers stay hidden until the race starts (surprise race) |
+| Hide race UI until Zeus enables it | off | On = HUD and "Ready to Race" stay hidden until `BR_ShowUI` is set to true, then the HUD fades in for all players |
 | Sync time of day to server | on | Sets in-game time to the server's system clock at start |
 | Lock vehicles before race start | on | No fuel and engine off until countdown ends |
 | Invulnerable Vehicles | on | Permanent invulnerability. Off = grace time after spawn |
@@ -47,6 +48,8 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Powder snow dust behind racers | off | All other racers trail white dust while moving, denser at higher speed |
 | View Distance | 4000 | Server and client view distance in meters |
 | Object View Distance | 3000 | Object view distance in meters |
+
+To enable the hidden UI, run `BR_ShowUI = true` in the debug console as Zeus. Any exec button works (local, server or global); players who join later get the UI too. Typical use: the start is up a mountain, and the players first drive and take a cable car there without HUD and without a stray "Ready to Race".
 
 ### BattleRacer Hunter Group
 

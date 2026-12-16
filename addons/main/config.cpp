@@ -76,6 +76,14 @@ class CfgVehicles {
                 typeName     = "BOOL";
             };
 
+            class BR_HideUIUntilEnabled : Checkbox {
+                property     = "BR_HideUIUntilEnabled";
+                displayName  = "Hide race UI until Zeus enables it";
+                tooltip      = "If checked, the race HUD and the 'Ready to Race' action stay hidden until BR_ShowUI is set to true (e.g. in the debug console as Zeus; any exec button works). Then the HUD fades in for all players.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
             class BR_SyncSystemTime : Checkbox {
                 property     = "BR_SyncSystemTime";
                 displayName  = "Sync time of day to server";

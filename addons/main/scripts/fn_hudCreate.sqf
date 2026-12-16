@@ -5,7 +5,9 @@
 // cutText without a layer (e.g. BIS Arsenal on open).
 // Called from fn_hudInit.sqf at start and by its watchdog whenever the
 // display is gone. Scheduled environment only (waitUntil).
+// Param: fade-in time in seconds (0 = appear at once, e.g. watchdog).
 if (!hasInterface) exitWith {};
+params [["_fadeIn", 0, [0]]];
 
 ("BR_HUD" call BIS_fnc_rscLayer) cutRsc ["BR_HUD", "PLAIN", 0, false, false];
 waitUntil { !isNull (uiNamespace getVariable ["br_display", displayNull]) };
@@ -37,4 +39,12 @@ _arrow3D ctrlEnable false;
 // throttle hint are already faded out (fn_readySystem.sqf) – keep them hidden.
 if (missionNamespace getVariable ["BR_CountdownStarting", false]) then {
     { (_display displayCtrl _x) ctrlShow false; } forEach [1003, 1009, 1011, 1012];
+};
+
+// Fade in (Zeus enabled the UI): only the controls shown now. Hidden ones
+// (countdown, banners, arrow …) keep fade 0, so they appear normally later.
+if (_fadeIn > 0) then {
+    private _shown = (allControls _display) select { ctrlShown _x };
+    { _x ctrlSetFade 1; _x ctrlCommit 0; } forEach _shown;
+    { _x ctrlSetFade 0; _x ctrlCommit _fadeIn; } forEach _shown;
 };

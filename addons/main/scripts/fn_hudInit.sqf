@@ -15,9 +15,21 @@ player allowDamage false;
 player addItem "ItemGPS";
 player linkItem "ItemGPS";
 
+// Vehicle lock etc. run at once, also while the UI is still hidden
+[] spawn { [] call BattleRacer_fnc_vehicleInit; };
+
+// UI gate: HUD and "Ready to Race" wait until Zeus sets BR_ShowUI = true
+// (fn_moduleInit.sqf broadcasts it). The race cannot start without "Ready",
+// so the HUD is always there by race start.
+private _fadeIn = 0;
+if (BR_HideUIUntilEnabled) then {
+    waitUntil { sleep 0.5; missionNamespace getVariable ["BR_ShowUI", false] isEqualTo true };
+    _fadeIn = BR_UIFadeInTime;
+};
+
 // Show HUD + cache controls (uiNamespace outlives the mission: reset flag)
 uiNamespace setVariable ["br_hudDone", false];
-[] call BattleRacer_fnc_hudCreate;
+[_fadeIn] call BattleRacer_fnc_hudCreate;
 
 // Watchdog: recreate the HUD if someone removed it (until finish screen)
 [] spawn {
@@ -32,7 +44,6 @@ uiNamespace setVariable ["br_hudDone", false];
 
 // Start sub-systems
 [] call BattleRacer_fnc_readySystem;
-[] spawn { [] call BattleRacer_fnc_vehicleInit; };
 
 // After race start: gate arrow + gate check + HUD loop
 [] spawn {

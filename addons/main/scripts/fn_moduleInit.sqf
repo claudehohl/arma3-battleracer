@@ -9,6 +9,7 @@ BR_TotalLaps                = _logic getVariable ["BR_TotalLaps",               
 BR_ReverseGates             = _logic getVariable ["BR_ReverseGates",             false];
 BR_ShowGateLight            = _logic getVariable ["BR_ShowGateLight",            true];
 BR_ShowTrackOnMap           = _logic getVariable ["BR_ShowTrackOnMap",           true];  // false: map markers hidden until race start
+BR_HideUIUntilEnabled       = _logic getVariable ["BR_HideUIUntilEnabled",       false]; // true: HUD + ready action wait for BR_ShowUI = true
 BR_SyncSystemTime           = _logic getVariable ["BR_SyncSystemTime",           true];
 BR_LockVehiclesBeforeStart  = _logic getVariable ["BR_LockVehiclesBeforeStart",  true];
 BR_VehiclesInvulnerable     = _logic getVariable ["BR_VehiclesInvulnerable",     true];
@@ -30,6 +31,18 @@ BR_Gates             = [];    // Array needed for the gates
 BR_AmmoRefillDelay   = 10;    // seconds after a shot/throw until magazines are refilled
 BR_DynSimDistance    = 1000;  // hunters sleep until a player comes this near (m); aircraft then stay awake
 BR_HitsLethal        = 20;    // hits on a hunted player on foot (or his ski carrier) that count as shot down
+BR_UIFadeInTime      = 2;     // seconds the HUD takes to fade in when Zeus enables it (BR_ShowUI)
+
+// UI gate: Zeus sets BR_ShowUI = true in the debug console. Whichever machine
+// sees it first (local, server or global exec) broadcasts it to all, JIP
+// included. Never set BR_ShowUI here: it would overwrite the value a JIP
+// client already received.
+if (BR_HideUIUntilEnabled) then {
+    [] spawn {
+        waitUntil { sleep 0.5; missionNamespace getVariable ["BR_ShowUI", false] isEqualTo true };
+        publicVariable "BR_ShowUI";
+    };
+};
 
 // Side relations: hunters (OPFOR) attack target (INDEPENDENT)
 // Players (BLUFOR) and hunters are mutually friendly
