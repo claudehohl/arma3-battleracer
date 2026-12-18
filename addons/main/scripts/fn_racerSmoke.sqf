@@ -7,8 +7,9 @@
 // ============================================================
 if (!hasInterface) exitWith {};
 
-private _minSpeed  = 3;     // m/s: slower racers make no smoke
-private _dustRange = 1500;  // m: no dust behind racers farther from the camera
+private _minSpeed   = 3;     // m/s: slower racers make no smoke
+private _dustRange  = 1500;  // m: no dust behind racers farther from the camera
+private _emitHeight = 0.15;  // m: source height above the ground (feet / bottom of the vehicle)
 
 private _setKind = {
     params ["_src", "_kind"];
@@ -19,7 +20,7 @@ private _setKind = {
             1, 8,                           // timer period, lifetime
             [0, 0, 0], [0, 0, 0],           // position, velocity
             0, 1.275, 1, 0.015,             // rotation, weight, volume (as heavy as air: does not rise), rubbing (low: little wind drift)
-            [0.3, 3, 7],                    // size over lifetime: starts small, grows
+            [0.3, 3, 3.5],                  // size over lifetime: starts small, grows
             [[0.9, 0.1, 0.08, 0.8], [0.8, 0.15, 0.1, 0.5], [0.7, 0.2, 0.15, 0]],
             [0.125], 1, 0.3, "", "", ""
         ];
@@ -35,7 +36,8 @@ private _setKind = {
             [[1, 1, 1, 0.45], [0.95, 0.97, 1, 0.25], [1, 1, 1, 0]],
             [0.125], 1, 0.5, "", "", ""
         ];
-        _src setParticleRandom [0.5, [0.5, 0.5, 0.1], [0.6, 0.6, 0.1], 1, 0.1, [0, 0, 0, 0.1], 0, 0, 360];
+        // No vertical spread of the start position: no particle starts in the ground
+        _src setParticleRandom [0.5, [0.5, 0.5, 0], [0.6, 0.6, 0.1], 1, 0.1, [0, 0, 0, 0.1], 0, 0, 360];
     };
 };
 
@@ -85,13 +87,14 @@ while { true } do {
             if (isNull _src || { _anchor isNotEqualTo _veh }) then {
                 deleteVehicle _src;
                 _src = "#particlesource" createVehicleLocal (ASLToAGL _pos);
+                // Emit just above the ground (_emitHeight)
                 private _off = if (BR_OnFootCarrierTypes findIf { _veh isKindOf _x } >= 0) then {
                     // Ski carrier hangs above the skier: emit at his feet
-                    [0, 0, -(missionNamespace getVariable ["RIP_SKI_carUp", 2])]
+                    [0, 0, _emitHeight - (missionNamespace getVariable ["RIP_SKI_carUp", 2])]
                 } else {
                     // Rear bottom of the vehicle (or the feet of a unit on foot)
                     private _bb = boundingBoxReal _veh;
-                    [0, (_bb select 0 select 1) * 0.8, (_bb select 0 select 2) + 0.3]
+                    [0, (_bb select 0 select 1) * 0.8, (_bb select 0 select 2) + _emitHeight]
                 };
                 _src attachTo [_veh, _off];
                 _anchor  = _veh;
