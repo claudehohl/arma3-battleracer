@@ -57,7 +57,7 @@ Optional. Without it, every non-player unit on the map becomes a hunter and atta
 
 Hunters attack the leader's vehicle. A leader on foot (e.g. a ski race) is attacked directly: players are otherwise invulnerable, but the hunted leader on foot can be hit. Hits are counted instead of taken as damage: after 20 hits the player is shot down, not killed — they are healed, lose all speed, blink, and are protected and left alone for the grace time (default 20 seconds), just like a respawned vehicle. Ski carriers of the *RIP - Skis* mod count as on foot (with the weapon raised, the AI aims at the mod's invisible carrier above the skier; an invisible hit proxy there counts the hits); ACE Medical is bypassed for players.
 
-Hunters sleep (dynamic simulation) until a player comes within 1 km; AI units never wake them. Ground hunters stay in place anyway and fall asleep again when all players are gone. Aircraft stay awake once woken and chase the leader. So a heli placed away from the track joins the race only when a player first comes near it. Place it landed: asleep it does not move, also not in the air.
+Before the race start all AI is frozen (no simulation), except starting shot tanks and airlift helis. Hunters sleep (dynamic simulation) until a player comes within 500 m; AI units never wake them. Ground hunters stay in place anyway and fall asleep again when all players are gone. Aircraft stay awake once woken and chase the leader. So a heli placed away from the track joins the race only when a player first comes near it. Place it landed: asleep it does not move, also not in the air.
 
 Sync units to the module. Settings:
 

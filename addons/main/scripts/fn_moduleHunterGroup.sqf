@@ -41,6 +41,8 @@ waitUntil { !isNil "BR_Started" && {BR_Started} };
         if (!_isAircraft) then { _x disableAI "PATH"; };
     } forEach _crew;
     (group (driver _h)) setCombatMode "BLUE";
+    // Sleep like the active hunters until a player comes near (BR_DynSimDistance)
+    (group (driver _h)) enableDynamicSimulation true;
 } forEach _hunters;
 
 // Wait until leader reaches the target lap

@@ -29,7 +29,7 @@ BR_FinishTimeout     = 90;    // seconds after all players are marked finished
 BR_SecondsPerGate    = 8;     // estimated seconds between gates (used for gap-calculation in the HUD)
 BR_Gates             = [];    // Array needed for the gates
 BR_AmmoRefillDelay   = 10;    // seconds after a shot/throw until magazines are refilled
-BR_DynSimDistance    = 1000;  // hunters sleep until a player comes this near (m); aircraft then stay awake
+BR_DynSimDistance    = 500;  // hunters sleep until a player comes this near (m); aircraft then stay awake
 BR_HitsLethal        = 20;    // hits on a hunted player on foot (or his ski carrier) that count as shot down
 BR_UIFadeInTime      = 2;     // seconds the HUD takes to fade in when Zeus enables it (BR_ShowUI)
 

@@ -36,8 +36,31 @@ private _normalizedGroups = [];
     };
 } forEach allUnits;
 
-[] spawn {
+// No AI simulation at all before race start: the hunters are not in play yet,
+// so they cost no FPS on the way to the start. Not frozen: the starting shot
+// tanks (they fire in the countdown) and the airlift helis (they fly to their
+// hover position before the start). Objects whose simulation the mission maker
+// switched off stay as they are.
+private _keepAwake = vehicles select { toLower (vehicleVarName _x) regexMatch "^startschuss.*" };
+{ _keepAwake append synchronizedObjects _x; } forEach allMissionObjects "BattleRacer_HeliAirliftModule";
+private _frozen = [];
+{
+    if (!isPlayer _x) then {
+        private _obj = if (!isNull objectParent _x) then { vehicle _x } else { _x };
+        if (!(_obj in _frozen) && !(_obj in _keepAwake) && { simulationEnabled _obj }
+            && { crew _obj findIf { isPlayer _x } < 0 }) then {
+            _frozen pushBack _obj;
+            { _x enableSimulationGlobal false; } forEach crew _obj;
+            _obj enableSimulationGlobal false;
+        };
+    };
+} forEach allUnits;
+
+_frozen spawn {
     waitUntil { !isNil "BR_Started" && {BR_Started} };
+
+    // Wake the AI frozen before the start; dynamic simulation takes over
+    { { _x enableSimulationGlobal true; } forEach crew _x; _x enableSimulationGlobal true; } forEach _this;
 
     // Register hunters only after race start – HunterGroup modules have already
     // set br_groupPending by now and are automatically skipped here
