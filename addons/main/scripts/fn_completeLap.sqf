@@ -90,7 +90,7 @@ if (_currentLap >= _totalLaps) then {
     };
 
     // explode on last gate!
-    private _veh = vehicle player;
+    private _veh = [player] call BattleRacer_fnc_raceVehicle;   // never blow up a ski carrier
     if (_veh != player) then {
         player setVariable ["br_finishVeh", _veh, false];
         [_veh] spawn {

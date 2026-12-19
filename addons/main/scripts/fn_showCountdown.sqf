@@ -4,17 +4,18 @@
 params ["_count"];
 if (!hasInterface) exitWith {};
 
+// Sound first: it must play even when the HUD is missing
+playSound (["BR_countdown_ping", "BR_starthorn"] select (_count == 0));
+
 private _ctrl = uiNamespace getVariable ["br_ctrl_countdown", controlNull];
 if (isNull _ctrl) exitWith {};
 
 if (_count == 0) then {
     _ctrl ctrlSetText "GO!";
     _ctrl ctrlSetTextColor [0.1, 1, 0.1, 1];
-    playSound "BR_starthorn";
 } else {
     _ctrl ctrlSetText str _count;
     _ctrl ctrlSetTextColor [1, 0.3, 0, 1];
-    playSound "BR_countdown_ping";
 };
 
 _ctrl ctrlShow true;

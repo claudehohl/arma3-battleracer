@@ -11,39 +11,39 @@ player setVariable ["br_lapStartTime", -1, false];
 player setVariable ["br_bestLapTime",  -1, false];
 
 player allowDamage false;
+[] call BattleRacer_fnc_playerProtection;
 player addItem "ItemGPS";
 player linkItem "ItemGPS";
 
-// Show HUD + cache controls
-cutRsc ["BR_HUD", "PLAIN", 0, false, false];
-waitUntil { !isNull (uiNamespace getVariable ["br_display", displayNull]) };
-private _display = uiNamespace getVariable ["br_display", displayNull];
+// Vehicle lock etc. run at once, also while the UI is still hidden
+[] spawn { [] call BattleRacer_fnc_vehicleInit; };
 
-uiNamespace setVariable ["br_ctrl_lap",               _display displayCtrl 1001];
-uiNamespace setVariable ["br_ctrl_list",              _display displayCtrl 1003];
-uiNamespace setVariable ["br_ctrl_countdown",         _display displayCtrl 1004];
-uiNamespace setVariable ["br_ctrl_lapbannerbg",        _display displayCtrl 1018];
-uiNamespace setVariable ["br_ctrl_lapbanner",         _display displayCtrl 1005];
-uiNamespace setVariable ["br_ctrl_delta",             _display displayCtrl 1006];
-uiNamespace setVariable ["br_ctrl_alert",             _display displayCtrl 1007];
-uiNamespace setVariable ["br_ctrl_bestlap",           _display displayCtrl 1008];
-uiNamespace setVariable ["br_ctrl_leaderboardheader", _display displayCtrl 1009];
-uiNamespace setVariable ["br_ctrl_dirArrow",          _display displayCtrl 1010];
-uiNamespace setVariable ["br_ctrl_ready",             _display displayCtrl 1011];
-uiNamespace setVariable ["br_ctrl_throttlehint",      _display displayCtrl 1012];
-uiNamespace setVariable ["br_ctrl_pos",               _display displayCtrl 1016];
-uiNamespace setVariable ["br_ctrl_pos_total",         _display displayCtrl 1017];
-uiNamespace setVariable ["br_ctrl_lap_total",         _display displayCtrl 1022];
+// UI gate: HUD and "Ready to Race" wait until Zeus sets BR_ShowUI = true
+// (fn_moduleInit.sqf broadcasts it). The race cannot start without "Ready",
+// so the HUD is always there by race start.
+private _fadeIn = 0;
+if (BR_HideUIUntilEnabled) then {
+    waitUntil { sleep 0.5; missionNamespace getVariable ["BR_ShowUI", false] isEqualTo true };
+    _fadeIn = BR_UIFadeInTime;
+};
 
-private _arrow3D = _display displayCtrl 1013;
-uiNamespace setVariable ["br_ctrl_gateArrow3D", _arrow3D];
-_arrow3D ctrlEnable false;
+// Show HUD + cache controls (uiNamespace outlives the mission: reset flag)
+uiNamespace setVariable ["br_hudDone", false];
+[_fadeIn] call BattleRacer_fnc_hudCreate;
 
-{ (_display displayCtrl _x) ctrlShow false; } forEach [1004, 1005, 1006, 1007, 1008, 1010, 1012, 1013, 1018];
+// Watchdog: recreate the HUD if someone removed it (until finish screen)
+[] spawn {
+    while { !(uiNamespace getVariable ["br_hudDone", false]) } do {
+        if (isNull (uiNamespace getVariable ["br_display", displayNull])) then {
+            diag_log "[BattleRacer] HUD display lost – recreating";
+            [] call BattleRacer_fnc_hudCreate;
+        };
+        sleep 0.5;
+    };
+};
 
 // Start sub-systems
 [] call BattleRacer_fnc_readySystem;
-[] spawn { [] call BattleRacer_fnc_vehicleInit; };
 
 // After race start: gate arrow + gate check + HUD loop
 [] spawn {

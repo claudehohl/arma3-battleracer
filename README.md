@@ -9,6 +9,7 @@ A complete multiplayer racing system for Arma 3. Place gates in the Eden Editor,
 - **Race system** — auto-detected gates, configurable lap count, ready-system, countdown, leaderboard, lap times, finish screen, sounds, live HUD per player
 - **Three gate types** — standard archway, circle (for aircraft), buoy pair (for boats)
 - **AI hunters** — non-player units attack the current leader, with optional lap-gated escalation groups
+- **Vehicle respawn** — a race vehicle that is destroyed, left empty or can no longer move (3 s) explodes and a fresh one spawns in front of the player; this also applies to vehicles a player starts driving during the race (e.g. snowmobiles after a ski stage)
 - **Action cameras** — static and chase modes, scoped to specific laps, optional dolly motion
 - **Heli Airlift** — sling-load ground vehicles between map locations
 - **Explode** and **Let It Fall** modules — trigger-based, lap-gated environmental drama
@@ -36,15 +37,27 @@ Place once per mission. Reads gate names, sets lap count, applies view distance.
 | Number of Laps | 3 | How many laps to win |
 | Reverse Gate Order | off | Drives gates in reverse (`gate_XX` down to `gate_01`) |
 | Mark next gate with light | on | White light beam over the next gate |
+| Show track on map before start | on | Off = gate and arrow markers stay hidden until the race starts (surprise race) |
+| Hide race UI until Zeus enables it | off | On = HUD and "Ready to Race" stay hidden until `BR_ShowUI` is set to true, then the HUD fades in for all players |
 | Sync time of day to server | on | Sets in-game time to the server's system clock at start |
 | Lock vehicles before race start | on | No fuel and engine off until countdown ends |
-| Invulnerable Vehicles | on | Permanent invulnerability. Off = 10s grace after spawn |
+| Invulnerable Vehicles | on | Permanent invulnerability. Off = grace time after spawn |
+| Grace Time | 20 | Seconds of protection after a vehicle respawn or a shot-down on foot: no damage, no hunters, no red smoke |
+| Refill ammunition | off | Refills each player's magazines and grenades to the race-start amount, 10s after firing or throwing |
+| Mark hunted racer with red smoke | off | The racer the hunters attack trails red smoke while moving (not during grace time) |
+| Powder snow dust behind racers | off | All other racers trail white dust while moving, denser at higher speed |
 | View Distance | 4000 | Server and client view distance in meters |
 | Object View Distance | 3000 | Object view distance in meters |
+
+To enable the hidden UI, run `BR_ShowUI = true` in the debug console as Zeus. Any exec button works (local, server or global); players who join later get the UI too. Typical use: the start is up a mountain, and the players first drive and take a cable car there without HUD and without a stray "Ready to Race".
 
 ### BattleRacer Hunter Group
 
 Optional. Without it, every non-player unit on the map becomes a hunter and attacks whoever is currently leading the race. With it, you can group units and set per-group activation laps.
+
+Hunters attack the leader's vehicle. A leader on foot (e.g. a ski race) is attacked directly: players are otherwise invulnerable, but the hunted leader on foot can be hit. Hits are counted instead of taken as damage: after 20 hits the player is shot down, not killed — they are healed, lose all speed, blink, and are protected and left alone for the grace time (default 20 seconds), just like a respawned vehicle. Ski carriers of the *RIP - Skis* mod count as on foot (with the weapon raised, the AI aims at the mod's invisible carrier above the skier; an invisible hit proxy there counts the hits); ACE Medical is bypassed for players.
+
+Before the race start all AI is frozen (no simulation), except starting shot tanks and airlift helis. Hunters sleep (dynamic simulation) until a player comes within 500 m; AI units never wake them. Ground hunters stay in place anyway and fall asleep again when all players are gone. Aircraft stay awake once woken and chase the leader. So a heli placed away from the track joins the race only when a player first comes near it. Place it landed: asleep it does not move, also not in the air.
 
 Sync units to the module. Settings:
 

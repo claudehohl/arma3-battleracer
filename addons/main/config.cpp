@@ -7,9 +7,9 @@
 class CfgPatches {
     class BattleRacer_battleracer {
         name        = "BattleRacer";
-        units[]     = {"BattleRacer_ConfigModule", "BattleRacer_ActionCamera", "BattleRacer_HunterGroupModule", "BattleRacer_HeliAirliftModule", "BattleRacer_ExplodeModule", "BattleRacer_LetItFallModule"};
+        units[]     = {"BattleRacer_ConfigModule", "BattleRacer_ActionCamera", "BattleRacer_HunterGroupModule", "BattleRacer_HeliAirliftModule", "BattleRacer_ExplodeModule", "BattleRacer_LetItFallModule", "BattleRacer_HitProxy"};
         weapons[]   = {};
-        requiredVersion = 2.02;
+        requiredVersion = 2.08;
         requiredAddons[] = {"A3_Modules_F"};
     };
 };
@@ -23,6 +23,7 @@ class CfgFactionClasses {
 
 class CfgVehicles {
     class Logic;
+    class NonStrategic;
     class Module_F : Logic {
         class AttributesBase {
             class Edit;
@@ -67,6 +68,22 @@ class CfgVehicles {
                 typeName     = "BOOL";
             };
 
+            class BR_ShowTrackOnMap : Checkbox {
+                property     = "BR_ShowTrackOnMap";
+                displayName  = "Show track on map before start";
+                tooltip      = "If unchecked, gate and arrow markers are hidden on the map until the race starts (surprise race).";
+                defaultValue = "true";
+                typeName     = "BOOL";
+            };
+
+            class BR_HideUIUntilEnabled : Checkbox {
+                property     = "BR_HideUIUntilEnabled";
+                displayName  = "Hide race UI until Zeus enables it";
+                tooltip      = "If checked, the race HUD and the 'Ready to Race' action stay hidden until BR_ShowUI is set to true (e.g. in the debug console as Zeus; any exec button works). Then the HUD fades in for all players.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
             class BR_SyncSystemTime : Checkbox {
                 property     = "BR_SyncSystemTime";
                 displayName  = "Sync time of day to server";
@@ -86,8 +103,40 @@ class CfgVehicles {
             class BR_VehiclesInvulnerable : Checkbox {
                 property     = "BR_VehiclesInvulnerable";
                 displayName  = "Invulnerable Vehicles";
-                tooltip      = "If checked, race vehicles are permanently invulnerable. If unchecked, vehicles are only invulnerable for 10 seconds after spawning/respawning, then become vulnerable.";
+                tooltip      = "If checked, race vehicles are permanently invulnerable. If unchecked, vehicles are only invulnerable for the grace time after spawning/respawning, then become vulnerable.";
                 defaultValue = "true";
+                typeName     = "BOOL";
+            };
+
+            class BR_GraceTime : Edit {
+                property     = "BR_GraceTime";
+                displayName  = "Grace Time (s)";
+                tooltip      = "Seconds of protection after a vehicle respawn or after a player on foot is shot down. During this time the racer takes no damage, the hunters leave him alone and he trails no red smoke.";
+                defaultValue = "20";
+                typeName     = "NUMBER";
+            };
+
+            class BR_AmmoRefill : Checkbox {
+                property     = "BR_AmmoRefill";
+                displayName  = "Refill ammunition";
+                tooltip      = "If checked, each player's magazines and grenades are refilled to the amount carried at race start, 10 seconds after firing or throwing. Partly used magazines are not topped up.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
+            class BR_SmokeHunted : Checkbox {
+                property     = "BR_SmokeHunted";
+                displayName  = "Mark hunted racer with red smoke";
+                tooltip      = "If checked, the racer the hunters attack trails red smoke while moving. Not during the grace time after a respawn or shot-down.";
+                defaultValue = "false";
+                typeName     = "BOOL";
+            };
+
+            class BR_SmokeDust : Checkbox {
+                property     = "BR_SmokeDust";
+                displayName  = "Powder snow dust behind racers";
+                tooltip      = "If checked, all other racers trail white dust while moving, denser at higher speed.";
+                defaultValue = "false";
                 typeName     = "BOOL";
             };
 
@@ -296,6 +345,19 @@ class CfgVehicles {
             description = "Synchronize this module with vehicles/units to define a hunter group. They will start attacking the race leader when the leader reaches the configured lap.";
         };
     };
+
+    // Invisible shape that bullets hit (Fire Geometry only, no collision):
+    // two slabs above and below the aim point with an open gap, so the AI
+    // still sees its target (a full box made it stop firing). Attached to
+    // the invisible carrier of RIP - Skis, where the AI aims at a skier
+    // with a raised weapon (fn_playerProtection). The model is written by
+    // tools/hitproxy.py.
+    class BattleRacer_HitProxy : NonStrategic {
+        scope       = 1;
+        displayName = "BattleRacer Hit Proxy";
+        model       = "\z\battleracer\addons\main\data\br_hitproxy.p3d";
+        destrType   = "DestructNo";
+    };
 };
 
 class CfgEditorCategories {
@@ -402,6 +464,9 @@ class CfgRemoteExec {
         class BattleRacer_fnc_setVehProtection   { allowedTargets = 0; };
         class BattleRacer_fnc_showFinish          { allowedTargets = 0; };
         class BattleRacer_fnc_letItFall           { allowedTargets = 0; };
+        class BattleRacer_fnc_blinkUnit           { allowedTargets = 0; };
+        class BattleRacer_fnc_registerHitProxy    { allowedTargets = 2; };
+        class BattleRacer_fnc_playerHit           { allowedTargets = 1; };
         class BattleRacer_fnc_markHelipad  { allowedTargets = 0; jip = 1; };
     };
 };
@@ -412,6 +477,7 @@ class CfgFunctions {
             file = "z\battleracer\addons\main\scripts";
             class moduleInit         {};
             class hudInit            {};
+            class hudCreate          {};
             class checkGate          {};
             class completeLap        {};
             class showFinish         {};
@@ -433,6 +499,10 @@ class CfgFunctions {
             class staticCamera       {};
             class chaseCamera        {};
             class segmentInArea      {};
+            class blinkUnit          {};
+            class playerProtection   {};
+            class ammoRefill         {};
+            class racerSmoke         {};
         };
     };
 };

@@ -41,6 +41,8 @@ waitUntil { !isNil "BR_Started" && {BR_Started} };
         if (!_isAircraft) then { _x disableAI "PATH"; };
     } forEach _crew;
     (group (driver _h)) setCombatMode "BLUE";
+    // Sleep like the active hunters until a player comes near (BR_DynSimDistance)
+    (group (driver _h)) enableDynamicSimulation true;
 } forEach _hunters;
 
 // Wait until leader reaches the target lap
@@ -62,7 +64,7 @@ private _leaderProtected = if (count BR_Leaderboard > 0) then {
     // Move to OPFOR so they engage targets
     private _crew = if (crew _x isEqualTo []) then { [_x] } else { crew _x };
     private _grp = group (_crew select 0);
-    (units _grp) joinSilent createGroup [east, true];
+    [_grp] call BattleRacer_fnc_makeHunterGroup;
 
     if (!(_x in BR_HunterUnits)) then { BR_HunterUnits pushBack _x; };
     if (!isNull BR_CurrentTarget && alive _x && !_leaderProtected) then {

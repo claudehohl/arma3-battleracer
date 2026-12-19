@@ -16,29 +16,30 @@ player addAction [
     nil, 10, false, true, "", "!BR_Started"
 ];
 
+// Controls are read fresh from uiNamespace on every use: the watchdog in
+// fn_hudInit.sqf may recreate the HUD (e.g. after the Arsenal).
+#define BR_CTRL(NAME) (uiNamespace getVariable [NAME, controlNull])
+
 // Ready-Counter ("X / Y READY")
 [] spawn {
-    private _ctrl = uiNamespace getVariable ["br_ctrl_ready", controlNull];
     waitUntil { !isNil "BR_ReadyPlayers" };
     private _total = 0;
     while { !BR_Started && !(missionNamespace getVariable ["BR_CountdownStarting", false]) } do {
         _total = count BR_Leaderboard;
         private _ready = count BR_ReadyPlayers;
-        _ctrl ctrlSetText format ["%1 / %2 READY", _ready, _total];
+        BR_CTRL("br_ctrl_ready") ctrlSetText format ["%1 / %2 READY", _ready, _total];
         sleep 0.5;
     };
-    _ctrl ctrlSetText format ["%1 / %2 READY", _total, _total];
+    BR_CTRL("br_ctrl_ready") ctrlSetText format ["%1 / %2 READY", _total, _total];
     waitUntil { missionNamespace getVariable ["BR_CountdownStarting", false] };
-    _ctrl ctrlSetFade 1;
-    _ctrl ctrlCommit 1;
+    BR_CTRL("br_ctrl_ready") ctrlSetFade 1;
+    BR_CTRL("br_ctrl_ready") ctrlCommit 1;
     sleep 1.5;
-    _ctrl ctrlShow false;
+    BR_CTRL("br_ctrl_ready") ctrlShow false;
 };
 
 // Player list (green = ready, white = not ready)
 [] spawn {
-    private _listCtrl = uiNamespace getVariable ["br_ctrl_list",              controlNull];
-    private _hdrCtrl  = uiNamespace getVariable ["br_ctrl_leaderboardheader", controlNull];
     waitUntil { !isNil "BR_ReadyPlayers" && !isNil "BR_Leaderboard" };
     while { !BR_Started && !(missionNamespace getVariable ["BR_CountdownStarting", false]) } do {
         private _text = "";
@@ -48,27 +49,25 @@ player addAction [
             private _color = ["#ffffff", "#00ff66"] select _isReady;
             _text = _text + format ["<t color='%1'>%2</t><br/>", _color, name _p];
         } forEach BR_Leaderboard;
-        if (!isNull _listCtrl) then { _listCtrl ctrlSetStructuredText parseText _text; };
+        BR_CTRL("br_ctrl_list") ctrlSetStructuredText parseText _text;
         sleep 0.5;
     };
     // Hide during countdown (in sync with ready counter)
     waitUntil { missionNamespace getVariable ["BR_CountdownStarting", false] };
-    if (!isNull _listCtrl) then { _listCtrl ctrlSetFade 1; _listCtrl ctrlCommit 1; };
-    if (!isNull _hdrCtrl)  then { _hdrCtrl  ctrlSetFade 1; _hdrCtrl  ctrlCommit 1; };
+    { BR_CTRL(_x) ctrlSetFade 1; BR_CTRL(_x) ctrlCommit 1; } forEach ["br_ctrl_list", "br_ctrl_leaderboardheader"];
     sleep 1.5;
-    if (!isNull _listCtrl) then { _listCtrl ctrlShow false; };
-    if (!isNull _hdrCtrl)  then { _hdrCtrl  ctrlShow false; };
+    { BR_CTRL(_x) ctrlShow false; } forEach ["br_ctrl_list", "br_ctrl_leaderboardheader"];
 };
 
 // Throttle hint: appears once when player presses gas before race starts
 [] spawn {
     waitUntil { !isNull objectParent player };
-    private _ctrl = uiNamespace getVariable ["br_ctrl_throttlehint", controlNull];
     private _shown = false;
     private _countdownStarting = { missionNamespace getVariable ["BR_CountdownStarting", false] };
     while { (isNil "BR_Started" || !BR_Started) && !call _countdownStarting } do {
         if (!_shown && inputAction "CarForward" > 0 && BR_LockVehiclesBeforeStart) then {
             _shown = true;
+            private _ctrl = BR_CTRL("br_ctrl_throttlehint");
             if (!isNull _ctrl) then {
                 _ctrl ctrlSetText "[scroll] and select ""Ready to Race"", confirm with [space]";
                 _ctrl ctrlSetFade 0;
@@ -90,5 +89,5 @@ player addAction [
         };
         sleep 0.1;
     };
-    if (!isNull _ctrl) then { _ctrl ctrlShow false; };
+    BR_CTRL("br_ctrl_throttlehint") ctrlShow false;
 };

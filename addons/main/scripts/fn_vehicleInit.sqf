@@ -6,17 +6,20 @@ if (!hasInterface) exitWith {};
 // Lock engine until race start (aircraft keep their fuel to avoid crashing)
 if (BR_LockVehiclesBeforeStart) then {
     [] spawn {
-        waitUntil { !isNull objectParent player };
-        private _isAir = (vehicle player) isKindOf "Air";
+        // Ski carriers count as on foot: never lock them
+        waitUntil { sleep 0.5; ([player] call BattleRacer_fnc_raceVehicle) != player || { !isNil "BR_Started" && {BR_Started} } };
+        private _veh = [player] call BattleRacer_fnc_raceVehicle;
+        if (_veh == player) exitWith {};
+        private _isAir = _veh isKindOf "Air";
         while { isNil "BR_Started" || !BR_Started } do {
             if (!_isAir) then {
-                (vehicle player) setFuel 0;
-                (vehicle player) engineOn false;
+                _veh setFuel 0;
+                _veh engineOn false;
             };
             sleep 0.5;
         };
-        if (!_isAir) then { (vehicle player) setFuel 1; };
-        (vehicle player) engineOn true;
+        if (!_isAir) then { _veh setFuel 1; };
+        _veh engineOn true;
     };
 };
 
@@ -25,7 +28,13 @@ waitUntil { !isNil "BR_Started" && BR_Started };
 
 player setVariable ["br_lapStartTime", serverTime, false];
 
-private _raceVeh = vehicle player;
+// Refill magazines to race-start stock (option in BattleRacer Config)
+if (BR_AmmoRefill) then { [] call BattleRacer_fnc_ammoRefill; };
+
+// Red smoke behind the hunted racer, powder-snow dust behind the others (options in BattleRacer Config)
+if (BR_SmokeHunted || BR_SmokeDust) then { [] spawn BattleRacer_fnc_racerSmoke; };
+
+private _raceVeh = [player] call BattleRacer_fnc_raceVehicle;
 if (_raceVeh != player) then {
     // Save starting inventory for respawn
     player setVariable ["br_startItemCargo",     getItemCargo _raceVeh];
@@ -35,6 +44,23 @@ if (_raceVeh != player) then {
 
     [_raceVeh] call BattleRacer_fnc_attachVehEH;
 };
+
+// Vehicles taken during the race (e.g. skis first, snowmobiles from the middle
+// station on) get the same explode/respawn logic as the start vehicle.
+player addEventHandler ["GetInMan", {
+    params ["_unit", "_role", "_veh"];
+    if (!BR_Started || _role != "driver") exitWith {};
+    if (BR_OnFootCarrierTypes findIf { _veh isKindOf _x } >= 0) exitWith {};
+    if (_veh getVariable ["br_ehAttached", false]) exitWith {};
+
+    // A respawn restores this vehicle's cargo, not the start vehicle's
+    player setVariable ["br_startItemCargo",     getItemCargo _veh];
+    player setVariable ["br_startWeaponCargo",   getWeaponCargo _veh];
+    player setVariable ["br_startMagazineCargo", getMagazineCargo _veh];
+    player setVariable ["br_startBackpackCargo", getBackpackCargo _veh];
+
+    [_veh] call BattleRacer_fnc_attachVehEH;
+}];
 
 // Player markers on the map
 [] spawn {
